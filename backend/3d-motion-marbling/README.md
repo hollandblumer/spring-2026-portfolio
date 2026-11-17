@@ -71,6 +71,16 @@ By default, the public portfolio runs fully in the visitor's browser: it asks fo
 their webcam, tracks their hand with MediaPipe, and draws the bundled MANO mesh
 asset from `public/3d-motion-marbling`.
 
+The portfolio route now uses `mano-landmark-regressor.onnx` in the browser. It
+runs with WebGPU when available and falls back to WebAssembly, returning all 778
+MANO vertices without sending camera landmarks to a server. Rebuild the model
+from licensed local MANO files with:
+
+```bash
+pip install -r requirements-export.txt
+python export_mano_browser_model.py
+```
+
 The Python backend is optional. Use it only when you explicitly want to drive the
 page from generated MANO files:
 

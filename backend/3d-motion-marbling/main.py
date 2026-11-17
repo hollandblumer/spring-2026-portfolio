@@ -116,9 +116,11 @@ def verify_fit_access(request):
         if now - window_start >= 60:
             window_start, count = now, 0
         if count >= per_minute_limit:
+            retry_after = max(1, int(60 - (now - window_start)) + 1)
             raise HTTPException(
                 status_code=429,
                 detail="MANO fitting rate limit reached. Try again later.",
+                headers={"Retry-After": str(retry_after)},
             )
         FIT_RATE_LIMITS[client_key] = (window_start, count + 1)
 
@@ -130,6 +132,7 @@ def verify_fit_access(request):
             raise HTTPException(
                 status_code=429,
                 detail="Monthly MANO fitting limit reached.",
+                headers={"Retry-After": "3600"},
             )
         FIT_MONTHLY_USAGE[month_key] = count + 1
 
