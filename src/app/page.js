@@ -704,7 +704,7 @@ export default function Home() {
     <main
       className="w-screen h-screen overflow-hidden relative"
       style={{
-        background: "#28201B",
+        background: "#0e0e0e",
         cursor: !showPreloader ? OLIVE_CURSOR : "auto",
       }}
     >
@@ -1408,7 +1408,7 @@ export default function Home() {
         }`}
       >
         <Preloader
-          sceneSrc="/loader-scenes/slinky-grid.html?v=two-column-gallery-2&look=sheen"
+          sceneSrc="/loader-scenes/slinky-grid.html?v=satellite-tile-width-2&look=sheen"
           canExit={assetsReady}
           onExitStart={() => {
             setPreloaderExiting(true);
