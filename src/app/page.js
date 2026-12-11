@@ -2,7 +2,7 @@
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import { useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
-import { Bricolage_Grotesque } from "next/font/google";
+import { Bricolage_Grotesque, Inter } from "next/font/google";
 import { Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp } from "lucide-react";
 import Preloader from "../components/Preloader";
 import ElasticMenu from "../components/ElasticMenu";
@@ -460,6 +460,7 @@ const bricolage = Bricolage_Grotesque({
   subsets: ["latin"],
   weight: ["400", "600", "800"],
 });
+const inter = Inter({ subsets: ["latin"], weight: "800" });
 
 function AboutCard() {
   return (
@@ -931,36 +932,50 @@ export default function Home() {
           </div>
 
           {isGridMode && gridProject && (
-            <article className={`project-page-reveal fixed inset-0 z-[1002] overflow-y-auto text-[#191919] [touch-action:pan-y]${projectRevealDone ? " is-ready" : ""}`}>
+            <article className={`project-page-reveal fixed inset-0 z-[1002] overflow-y-auto text-[#191919] [touch-action:pan-y] ${inter.className}${projectRevealDone ? " is-ready" : ""}`}>
               {!projectRevealDone && (
                 <ProjectPageTransition
                   project={gridProject}
                   onComplete={() => setProjectRevealDone(true)}
                 />
               )}
+              <svg width="0" height="0" className="absolute" aria-hidden="true">
+                <defs>
+                  {[
+                    ["project-title-contour", 1.4],
+                    ["project-text-contour", 0.35],
+                  ].map(([id, blur]) => (
+                    <filter key={id} id={id} x="-15%" y="-30%" width="130%" height="160%">
+                      <feGaussianBlur in="SourceGraphic" stdDeviation={blur} result="blur" />
+                      <feColorMatrix in="blur" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -10" result="goo" />
+                      <feComposite in="SourceGraphic" in2="goo" operator="atop" />
+                    </filter>
+                  ))}
+                </defs>
+              </svg>
               <div className="project-page-reveal__content">
               <header className="sticky top-0 z-10 border-b border-black/10 bg-[rgba(250,249,246,0.9)] backdrop-blur-xl">
                 <div className="mx-auto flex h-16 w-full max-w-[1240px] items-center justify-between px-5 sm:h-20 sm:px-8">
-                  <p className={`text-sm font-semibold tracking-[-0.02em] ${bricolage.className}`}>
+                  <p className={`text-sm font-semibold tracking-[-0.02em]`}>
                     Holland Blumer
                   </p>
                   <button
                     type="button"
                     onClick={() => setGridProjectIndex(null)}
-                    className={`flex h-10 items-center rounded-full bg-black px-5 text-xs font-semibold text-white transition hover:bg-black/75 ${bricolage.className}`}
+                    className={`flex h-10 items-center rounded-full bg-black px-5 text-xs font-semibold text-white transition hover:bg-black/75`}
                     aria-label="Close project page"
                   >
-                    Close
+                    <span className="project-page-reveal__label">Close</span>
                   </button>
                 </div>
               </header>
 
               <div className="mx-auto w-full max-w-[1240px] px-5 pb-20 pt-9 sm:px-8 sm:pb-28 sm:pt-12">
                 <div className="mb-7 grid gap-6 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
-                  <h1 className={`max-w-4xl text-[clamp(2.25rem,5vw,4.75rem)] font-semibold leading-[0.96] tracking-[-0.055em] ${bricolage.className}`}>
+                  <h1 className={`max-w-4xl text-[clamp(2.25rem,5vw,4.75rem)] font-semibold leading-[0.96] tracking-[-0.055em]`}>
                     {gridProject.title}
                   </h1>
-                  <p className={`text-xs uppercase tracking-[0.14em] text-black/45 ${bricolage.className}`}>
+                  <p className={`text-xs uppercase tracking-[0.14em] text-black/45`}>
                     {String(gridProjectIndex + 1).padStart(2, "0")} / {String(PROJECTS.length).padStart(2, "0")}
                   </p>
                 </div>
@@ -989,7 +1004,7 @@ export default function Home() {
 
                 <div className="mx-auto grid max-w-[980px] gap-8 border-t border-black/10 pt-10 mt-12 md:grid-cols-[180px_minmax(0,1fr)] sm:mt-16 sm:pt-14">
                   <div>
-                    <p className={`text-xs font-semibold uppercase tracking-[0.14em] text-black/45 ${bricolage.className}`}>About the project</p>
+                    <p className={`text-xs font-semibold uppercase tracking-[0.14em] text-black/45`}>About the project</p>
                     <p className="mt-3 text-xs leading-5 text-black/45">Design, development<br />and motion</p>
                   </div>
                   <div className="min-w-0">
@@ -997,9 +1012,9 @@ export default function Home() {
                       <button
                         type="button"
                         onClick={() => router.push(gridProject.href)}
-                        className={`mb-10 rounded-full bg-black px-7 py-3.5 text-xs font-semibold text-white transition hover:bg-black/75 ${bricolage.className}`}
+                        className={`mb-10 rounded-full bg-black px-7 py-3.5 text-xs font-semibold text-white transition hover:bg-black/75`}
                       >
-                        Open project
+                        <span className="project-page-reveal__label">Open project</span>
                       </button>
                     )}
                     {gridProject.blurb && !gridProject.gallery?.length && (
@@ -1018,7 +1033,7 @@ export default function Home() {
                           return (
                             <section key={heading} className="grid gap-5">
                               <div className="max-w-3xl">
-                                <h2 className={`mb-3 text-xs font-semibold uppercase tracking-[0.14em] text-black/45 ${bricolage.className}`}>
+                                <h2 className={`mb-3 text-xs font-semibold uppercase tracking-[0.14em] text-black/45`}>
                                   {heading}
                                 </h2>
                                 <p className="text-base leading-7 sm:text-lg sm:leading-8">
@@ -1062,9 +1077,9 @@ export default function Home() {
                       <button
                         type="button"
                         onClick={() => router.push(gridProject.href)}
-                        className={`mt-10 rounded-full bg-black px-7 py-3.5 text-xs font-semibold text-white transition hover:bg-black/75 ${bricolage.className}`}
+                        className={`mt-10 rounded-full bg-black px-7 py-3.5 text-xs font-semibold text-white transition hover:bg-black/75`}
                       >
-                        Open project
+                        <span className="project-page-reveal__label">Open project</span>
                       </button>
                     )}
                     {gridProject.links?.length > 0 && (
@@ -1075,9 +1090,9 @@ export default function Home() {
                             href={link.href}
                             target="_blank"
                             rel="noreferrer"
-                            className={`rounded-full bg-black px-7 py-3.5 text-xs font-semibold text-white transition hover:bg-black/75 ${bricolage.className}`}
+                            className={`rounded-full bg-black px-7 py-3.5 text-xs font-semibold text-white transition hover:bg-black/75`}
                           >
-                            {link.label}
+                            <span className="project-page-reveal__label">{link.label}</span>
                           </a>
                         ))}
                       </div>
