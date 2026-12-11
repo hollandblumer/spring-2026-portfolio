@@ -1413,7 +1413,7 @@ export default function Home() {
         }`}
       >
         <Preloader
-          sceneSrc="/loader-scenes/slinky-grid.html?v=slinky-playback-1&look=sheen"
+          sceneSrc="/loader-scenes/slinky-grid.html?v=preview-playback-2&look=sheen"
           canExit={assetsReady}
           onExitStart={() => {
             setPreloaderExiting(true);
@@ -1426,7 +1426,7 @@ export default function Home() {
           effectStrength={gridEffectStrength}
           glassRects={glassButtonRects}
           projectOpen={Boolean(gridProject || uvSenseOpen)}
-          videosPaused={gridVideosPaused}
+          videosPaused={gridVideosPaused || Boolean(gridProject || uvSenseOpen)}
         />
       </div>
     </main>

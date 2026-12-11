@@ -583,6 +583,7 @@
 
     const textureUrls=['/videos/springcompilation.mp4','/optimized-posters/poster-blueprint.webp','/optimized-posters/type-experiments.webp','/videos/count.mp4','/optimized-posters/3d-motion-marbling.webp','https://assets.codepen.io/9259849/5cc44ca4-52f5-4d90-98a1-0d993bc4b837.mp4','/videos/katiegrover.mp4','/optimized-posters/design-splash.webp','/videos/ccnyc-twist.mp4','/projects/chargepoint.png','/videos/seasons.mp4','/videos/Card Layout.mp4','/videos/slinkygrid.mp4','/videos/Rip open.mp4?v=2','/videos/Sign warp.mp4','/videos/cherylfudge.mp4','/videos/meredith.mp4','/videos/kelsey.mp4','/videos/aj-integrated.mp4','/videos/collwick rotation.mp4','/videos/ccnyc-gallery-video.mp4','/videos/floating-books-optimized.mp4','/videos/Ribbon Fold.mp4','/videos/ccnyc-showcase-4x5.mp4','/videos/smear-transition.mp4','/optimized-posters/uv-sense.webp','/videos/paper-wad-transition-preview.mp4?v=full-loop-3','/videos/inflated-photo-preview.mp4?v=straight-1','/videos/creative-events-brooklyn.mp4'];
     const homepageSheen=new URLSearchParams(location.search).get('look')==='sheen';
+    const compactPlayback=matchMedia('(max-width: 768px), (pointer: coarse)').matches;
     if(homepageSheen){
       textureUrls[4]='/projects/3dmotionmarbling.png';
     }else{
@@ -590,6 +591,8 @@
     }
     const videoPosterUrls=['/optimized-posters/spring.webp',null,null,'/optimized-posters/count.webp',null,'/optimized-posters/checkerboard.webp','/optimized-posters/canvas-particles.webp',null,'/videos/ccnyc-twist-poster.jpg',null,'/optimized-posters/american-seasons.webp','/videos/card-layout-poster.jpg','/videos/slinkygrid-poster.jpg','/videos/Rip open.png','/optimized-posters/sign-warp.webp','/projects/cherylfudge.png','/optimized-posters/meredith.webp','/videos/kelsey-poster.jpg','/videos/aj-integrated-poster.jpg','/videos/collwick-rotation-poster.jpg','/optimized-posters/ccnyc-gallery.webp','/videos/floating-books-poster.jpg','/optimized-posters/ribbon-fold.webp','/optimized-posters/ccnyc-showcase.webp','/videos/smear-transition-poster.jpg',null,'/transitions/paper-wad/art/grid-poster.jpg','/optimized-posters/inflated-photo.jpg','/optimized-posters/creative-events-brooklyn.jpg'];
     if(homepageSheen){
+      textureUrls[2]='/videos/grid-preview/typeexperiments.mp4';
+      videoPosterUrls[2]='/optimized-posters/type-experiments.webp';
       textureUrls[8]='/videos/ccnyc-twist-web.mp4';
       textureUrls[11]='/videos/photo-bridge-shuffle-4x5-v2.mp4';
       videoPosterUrls[11]='/optimized-posters/photo-bridge-shuffle-v2.jpg';
@@ -599,6 +602,21 @@
       videoPosterUrls[26]='/optimized-posters/paper-wad-transition-4x5.jpg';
       textureUrls.push('/videos/doom-scroll-hollandblumer-angled-first.mp4');
       videoPosterUrls.push('/optimized-posters/doom-scroll.jpg');
+      for(const index of [0,3,6,10,13,14,15,16,17,18,19,20,21,24,28]){
+        textureUrls[index]=textureUrls[index].replace('/videos/','/videos/grid-preview/');
+      }
+      if(compactPlayback){
+        const previewNames={
+          8:'ccnyc-twist.mp4',
+          11:'photo-bridge-shuffle-4x5-v2.mp4',
+          12:'slinkygrid.mp4',
+          22:'Ribbon Fold.mp4',
+          23:'ccnyc-showcase-4x5.mp4',
+          26:'paper-wad-transition-4x5.mp4',
+          29:'doom-scroll-hollandblumer-angled-first.mp4'
+        };
+        for(const [index,name] of Object.entries(previewNames))textureUrls[index]='/videos/grid-preview/'+name;
+      }
     }
     assetsTotal=textureUrls.length+1;
     const renderer=new THREE.WebGLRenderer({antialias:false,alpha:true,powerPreference:'high-performance'});
@@ -676,7 +694,7 @@
       const video=document.createElement('video'),canvas=document.createElement('canvas'),poster=new Image();canvas.width=2;canvas.height=2;
       const context=canvas.getContext('2d',{alpha:false,colorSpace:'srgb'});
       const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;texture.minFilter=THREE.LinearFilter;texture.magFilter=THREE.LinearFilter;texture.generateMipmaps=false;
-      const surface={url,projectIndex,video,canvas,context,texture,loading:false,ready:false,wanted:false};
+      const surface={url,projectIndex,video,canvas,context,texture,loading:false,ready:false,wanted:false,frameDirty:false,lastFrameTime:-1};
       video.muted=true;video.loop=true;video.playsInline=true;video.preload='none';video.crossOrigin='anonymous';
       let settled=false;
       const finish=()=>{if(settled)return;settled=true;clearTimeout(timeout);liveVideoSurfaces.push(surface);assetsDone++;resolve(texture)};
@@ -705,12 +723,26 @@
       canvas.width=Math.max(1,Math.round(video.videoWidth*scale));
       canvas.height=Math.max(1,Math.round(video.videoHeight*scale));
     }
+    function setVideoCardTexture(card,texture){
+      const {uniforms}=card.material;
+      uniforms.uTexture.value=texture;
+      if(homepageSheen)uniforms.uImageAspect.value=texture.image.width/texture.image.height;
+      uniforms.uVideoColorFix.value=0;
+    }
+
+    function showVideoTexture(surface,playing){
+      const texture=playing?surface.texture:textures[surface.projectIndex];
+      for(const card of cards){
+        if(card.userData.projectIndex===surface.projectIndex)setVideoCardTexture(card,texture);
+      }
+    }
+
     function ensureVideoSurface(surface){
       if(surface.loading)return;
       surface.loading=true;
-      const {video,projectIndex}=surface;
+      const {video}=surface;
       video.addEventListener('loadeddata',()=>{
-        if(homepageSheen&&[10,12,22].includes(projectIndex)){
+        if(homepageSheen){
           // Keep poster loading and video frames on separate surfaces.
           const canvas=document.createElement('canvas');
           const texture=new THREE.CanvasTexture(canvas);
@@ -721,20 +753,23 @@
           surface.canvas=canvas;
           surface.context=canvas.getContext('2d',{alpha:false,colorSpace:'srgb'});
           surface.texture=texture;
-          textures[projectIndex]=texture;
         }
         sizeVideoCanvas(surface);
         drawCenteredVideo(surface);
         surface.texture.needsUpdate=true;
         surface.ready=true;
-        for(const card of cards){
-          if(card.userData.projectIndex!==projectIndex)continue;
-          const {uniforms}=card.material;
-          uniforms.uTexture.value=surface.texture;
-          if(homepageSheen)uniforms.uImageAspect.value=surface.canvas.width/surface.canvas.height;
-          uniforms.uVideoColorFix.value=0;
+        surface.lastFrameTime=video.currentTime;
+        if(homepageSheen&&typeof video.requestVideoFrameCallback==='function'){
+          const onFrame=()=>{
+            surface.frameDirty=true;
+            video.requestVideoFrameCallback(onFrame);
+          };
+          video.requestVideoFrameCallback(onFrame);
         }
-        if(surface.wanted)video.play().catch(()=>{});
+        if(surface.wanted||!homepageSheen)showVideoTexture(surface,true);
+        if(surface.wanted){
+          video.play().catch(()=>{});
+        }
       },{once:true});
       video.src=surface.url;
       video.load();
@@ -862,7 +897,9 @@
         if(introDone)card.material.uniforms.uOpacity.value=1;
         const fillerOffset=Math.floor(indices.length/2);
         const sequenceIndex=i<indices.length?i:(fillerOffset+i-indices.length)%indices.length;
-        const projectIndex=indices[sequenceIndex],texture=textures[projectIndex],image=texture.image;
+        const projectIndex=indices[sequenceIndex];
+        const playback=homepageSheen&&liveVideoSurfaces.find(surface=>surface.projectIndex===projectIndex&&surface.ready&&surface.wanted);
+        const texture=playback?playback.texture:textures[projectIndex],image=texture.image;
         card.userData.projectIndex=projectIndex;
         card.userData.heightScale=projectHeightScale(projectIndex);
         setCardScale(card,cardScale);
@@ -884,6 +921,38 @@
 
     function resize(){renderer.setPixelRatio(Math.min(devicePixelRatio,homepageSheen?2:1.5));renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();postMat.uniforms.uAspect.value.set(camera.aspect,1);const nextColumns=Math.min(innerWidth<=768?2:3,visibleCardCount);if(nextColumns!==columns){columns=nextColumns;rows=Math.max(1,Math.ceil(visibleCardCount/columns));for(let i=0;i<cards.length;i++){cards[i].userData.col=i%columns;cards[i].userData.row=Math.floor(i/columns)}}const visibleH=2*Math.tan(75*Math.PI/360)*camera.position.z,visibleW=visibleH*camera.aspect,widthScale=visibleW/(columns===2?2.25:3.35);cardScale=homepageSheen&&innerWidth>768?widthScale:Math.min(.92,widthScale);spacingX=cardScale*1.04;spacingY=cardScale*CARD_HEIGHT+cardScale*.05;total=Math.max(spacingY,rows*spacingY);staticScrollMax=staticFilter?Math.max(0,(rows-1)*spacingY-.28):0;if(staticFilter){targetY=THREE.MathUtils.clamp(targetY,0,staticScrollMax);currentY=THREE.MathUtils.clamp(currentY,0,staticScrollMax)}for(const card of cards)if(card!==selected&&introDone)setCardScale(card,cardScale);const p=Math.min(devicePixelRatio,homepageSheen?2:1.5)*(homepageSheen?1:.85);sceneTarget.setSize(Math.max(1,innerWidth*p),Math.max(1,innerHeight*p));layout()}
     addEventListener('resize',resize);resize();
+
+    const playbackPriority=new Map([29,23,11,3,0,26,2].map((index,rank)=>[index,rank]));
+    const playingSince=new Map();
+    const playedThisRound=new Set();
+    let nextVideoStart=0;
+
+    function scheduleVisibleVideos(visible,now){
+      for(const index of playingSince.keys()){
+        if(!visible.has(index))playingSince.delete(index);
+      }
+      if(!visible.size){
+        playedThisRound.clear();
+        return new Set();
+      }
+      if(now>=nextVideoStart){
+        const waiting=[...visible].filter(index=>!playingSince.has(index));
+        let next=waiting.find(index=>!playedThisRound.has(index));
+        if(next===undefined&&waiting.length){
+          playedThisRound.clear();
+          for(const index of playingSince.keys())playedThisRound.add(index);
+          next=waiting[0];
+        }
+        const oldest=playingSince.entries().next().value;
+        if(next!==undefined&&(playingSince.size<2||now-oldest[1]>=4000)){
+          if(playingSince.size>=2)playingSince.delete(oldest[0]);
+          playingSince.set(next,now);
+          playedThisRound.add(next);
+          nextVideoStart=now+1000;
+        }
+      }
+      return new Set(playingSince.keys());
+    }
 
     function animate(){
       requestAnimationFrame(animate);
@@ -907,13 +976,50 @@
         }
       }
       const visibleVideoProjects=new Set();
-      if(now-revealAt>revealMs+1800){
-        for(const card of cards){
-          const distance=Math.abs(card.position.y);
-          if(card.visible&&distance<2.2&&card.material.uniforms.uOpacity.value>.01&&isVideoProject(card.userData.projectIndex))visibleVideoProjects.add(card.userData.projectIndex)
+      if(!videosPaused&&introDone){
+        const visibleHalfHeight=camera.position.z*Math.tan(THREE.MathUtils.degToRad(camera.fov/2));
+        const visibleHalfWidth=visibleHalfHeight*camera.aspect;
+        const visibleCards=cards.filter(card=>{
+          if(!card.visible||!isVideoProject(card.userData.projectIndex))return false;
+          if(!homepageSheen)return now-revealAt>revealMs+1800&&Math.abs(card.position.y)<2.2;
+          return Math.abs(card.position.x)<visibleHalfWidth+card.scale.x/2
+            &&Math.abs(card.position.y)<visibleHalfHeight+card.scale.y*CARD_HEIGHT/2;
+        });
+        if(homepageSheen)visibleCards.sort((a,b)=>{
+          const aRank=playbackPriority.get(a.userData.projectIndex)??Infinity;
+          const bRank=playbackPriority.get(b.userData.projectIndex)??Infinity;
+          return (aRank-bRank)||a.position.lengthSq()-b.position.lengthSq();
+        });
+        for(const card of visibleCards)visibleVideoProjects.add(card.userData.projectIndex);
+      }
+      const playingProjects=homepageSheen?scheduleVisibleVideos(visibleVideoProjects,now):visibleVideoProjects;
+      for(const surface of liveVideoSurfaces){
+        if(playingProjects.has(surface.projectIndex))continue;
+        if(!surface.video.paused)surface.video.pause();
+        if(homepageSheen&&surface.wanted&&surface.ready)showVideoTexture(surface,false);
+        surface.wanted=false;
+      }
+      for(const surface of liveVideoSurfaces){
+        const {video}=surface;
+        if(!playingProjects.has(surface.projectIndex))continue;
+        const changed=!surface.wanted;
+        surface.wanted=true;
+        ensureVideoSurface(surface);
+        if(!surface.ready)continue;
+        if(changed||!homepageSheen){
+          if(video.paused)video.play().catch(()=>{});
+          if(homepageSheen)showVideoTexture(surface,true);
+        }
+        const hasNewFrame=typeof video.requestVideoFrameCallback==='function'
+          ?surface.frameDirty
+          :video.currentTime!==surface.lastFrameTime;
+        if(video.readyState>=2&&(!homepageSheen||hasNewFrame)){
+          drawCenteredVideo(surface);
+          surface.texture.needsUpdate=true;
+          surface.frameDirty=false;
+          surface.lastFrameTime=video.currentTime;
         }
       }
-      for(const surface of liveVideoSurfaces){const wanted=!videosPaused&&visibleVideoProjects.has(surface.projectIndex);surface.wanted=wanted;if(wanted){ensureVideoSurface(surface);if(surface.ready&&surface.video.paused)surface.video.play().catch(()=>{});if(surface.ready&&surface.video.readyState>=2){drawCenteredVideo(surface);surface.texture.needsUpdate=true}}else if(!surface.video.paused)surface.video.pause()}
       postMat.uniforms.uProjectMode.value=0;
       postMat.uniforms.uReveal.value=introDone?1:reveal;
       postMat.uniforms.uTime.value=now*.001;
