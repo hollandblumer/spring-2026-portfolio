@@ -922,7 +922,7 @@
     function resize(){renderer.setPixelRatio(Math.min(devicePixelRatio,homepageSheen?2:1.5));renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();postMat.uniforms.uAspect.value.set(camera.aspect,1);const nextColumns=Math.min(innerWidth<=768?2:3,visibleCardCount);if(nextColumns!==columns){columns=nextColumns;rows=Math.max(1,Math.ceil(visibleCardCount/columns));for(let i=0;i<cards.length;i++){cards[i].userData.col=i%columns;cards[i].userData.row=Math.floor(i/columns)}}const visibleH=2*Math.tan(75*Math.PI/360)*camera.position.z,visibleW=visibleH*camera.aspect,widthScale=visibleW/(columns===2?2.25:3.35);cardScale=homepageSheen&&innerWidth>768?widthScale:Math.min(.92,widthScale);spacingX=cardScale*1.04;spacingY=cardScale*CARD_HEIGHT+cardScale*.05;total=Math.max(spacingY,rows*spacingY);staticScrollMax=staticFilter?Math.max(0,(rows-1)*spacingY-.28):0;if(staticFilter){targetY=THREE.MathUtils.clamp(targetY,0,staticScrollMax);currentY=THREE.MathUtils.clamp(currentY,0,staticScrollMax)}for(const card of cards)if(card!==selected&&introDone)setCardScale(card,cardScale);const p=Math.min(devicePixelRatio,homepageSheen?2:1.5)*(homepageSheen?1:.85);sceneTarget.setSize(Math.max(1,innerWidth*p),Math.max(1,innerHeight*p));layout()}
     addEventListener('resize',resize);resize();
 
-    const playbackPriority=new Map([29,23,11,3,0,26,2].map((index,rank)=>[index,rank]));
+    const playbackPriority=new Map([29,23,11,22,0,26,2,3].map((index,rank)=>[index,rank]));
     const playingSince=new Map();
     const playedThisRound=new Set();
     let nextVideoStart=0;
