@@ -583,6 +583,7 @@
 
     const textureUrls=['/videos/springcompilation.mp4','/optimized-posters/poster-blueprint.webp','/optimized-posters/type-experiments.webp','/videos/count.mp4','/optimized-posters/3d-motion-marbling.webp','https://assets.codepen.io/9259849/5cc44ca4-52f5-4d90-98a1-0d993bc4b837.mp4','/videos/katiegrover.mp4','/optimized-posters/design-splash.webp','/videos/ccnyc-twist.mp4','/projects/chargepoint.png','/videos/seasons.mp4','/videos/Card Layout.mp4','/videos/slinkygrid.mp4','/videos/Rip open.mp4?v=2','/videos/Sign warp.mp4','/videos/cherylfudge.mp4','/videos/meredith.mp4','/videos/kelsey.mp4','/videos/aj-integrated.mp4','/videos/collwick rotation.mp4','/videos/ccnyc-gallery-video.mp4','/videos/floating-books-optimized.mp4','/videos/Ribbon Fold.mp4','/videos/ccnyc-showcase-4x5.mp4','/videos/smear-transition.mp4','/optimized-posters/uv-sense.webp','/videos/paper-wad-transition-preview.mp4?v=full-loop-3','/videos/inflated-photo-preview.mp4?v=straight-1','/videos/creative-events-brooklyn.mp4'];
     const homepageSheen=new URLSearchParams(location.search).get('look')==='sheen';
+    const fullPlaybackProjectIndex=2;
     const compactPlayback=matchMedia('(max-width: 768px), (pointer: coarse)').matches;
     if(homepageSheen){
       textureUrls[4]='/projects/3dmotionmarbling.png';
@@ -622,7 +623,7 @@
     const renderer=new THREE.WebGLRenderer({antialias:false,alpha:true,powerPreference:'high-performance'});
     renderer.outputColorSpace=THREE.SRGBColorSpace;
     renderer.toneMapping=THREE.NoToneMapping;
-    const gridBackground=homepageSheen?0x202216:0xf0efef;
+    const gridBackground=homepageSheen?0x0e0e0e:0xf0efef;
     renderer.setPixelRatio(Math.min(devicePixelRatio,homepageSheen?2:1.5));renderer.setSize(innerWidth,innerHeight);renderer.setClearColor(gridBackground,1);document.body.prepend(renderer.domElement);
     const camera=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,.1,100);camera.position.z=1.5;
     const scene=new THREE.Scene(),group=new THREE.Group();scene.add(group);
@@ -695,7 +696,9 @@
       const context=canvas.getContext('2d',{alpha:false,colorSpace:'srgb'});
       const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;texture.minFilter=THREE.LinearFilter;texture.magFilter=THREE.LinearFilter;texture.generateMipmaps=false;
       const surface={url,projectIndex,video,canvas,context,texture,loading:false,ready:false,wanted:false,frameDirty:false,lastFrameTime:-1};
-      video.muted=true;video.loop=true;video.playsInline=true;video.preload='none';video.crossOrigin='anonymous';
+      video.muted=true;
+      video.loop=!(homepageSheen&&projectIndex===fullPlaybackProjectIndex);
+      video.playsInline=true;video.preload='none';video.crossOrigin='anonymous';
       let settled=false;
       const finish=()=>{if(settled)return;settled=true;clearTimeout(timeout);liveVideoSurfaces.push(surface);assetsDone++;resolve(texture)};
       const timeout=setTimeout(()=>{context.fillStyle='#161616';context.fillRect(0,0,2,2);texture.needsUpdate=true;finish()},ASSET_TIMEOUT_MS);
@@ -943,9 +946,14 @@
           for(const index of playingSince.keys())playedThisRound.add(index);
           next=waiting[0];
         }
-        const oldest=playingSince.entries().next().value;
-        if(next!==undefined&&(playingSince.size<2||now-oldest[1]>=4000)){
-          if(playingSince.size>=2)playingSince.delete(oldest[0]);
+        const replaceable=[...playingSince].find(([index,started])=>{
+          if(now-started<4000)return false;
+          if(index!==fullPlaybackProjectIndex)return true;
+          const surface=liveVideoSurfaces.find(item=>item.projectIndex===index);
+          return surface?.video.ended||(now-started>=6000&&(!surface?.ready||surface.video.paused));
+        });
+        if(next!==undefined&&(playingSince.size<2||replaceable)){
+          if(playingSince.size>=2)playingSince.delete(replaceable[0]);
           playingSince.set(next,now);
           playedThisRound.add(next);
           nextVideoStart=now+1000;
@@ -1007,6 +1015,7 @@
         ensureVideoSurface(surface);
         if(!surface.ready)continue;
         if(changed||!homepageSheen){
+          if(changed&&homepageSheen&&surface.projectIndex===fullPlaybackProjectIndex)video.currentTime=0;
           if(video.paused)video.play().catch(()=>{});
           if(homepageSheen)showVideoTexture(surface,true);
         }

@@ -32,15 +32,14 @@ const FILTER_PROJECT_INDICES = {
     0,
     26,
     24,
-    3,
+    2,
     30,
     32,
     1,
     11,
-    7,
     8,
     12,
-    2,
+    3,
     22,
   ],
   "creative-coding": [23, 32, 29, 30, 0, 2, 26, 3, 6, 7, 5],
@@ -705,7 +704,7 @@ export default function Home() {
     <main
       className="w-screen h-screen overflow-hidden relative"
       style={{
-        background: "#202216",
+        background: "#0e0e0e",
         cursor: !showPreloader ? OLIVE_CURSOR : "auto",
       }}
     >
@@ -1414,7 +1413,7 @@ export default function Home() {
         }`}
       >
         <Preloader
-          sceneSrc="/loader-scenes/slinky-grid.html?v=olive-background-1&look=sheen"
+          sceneSrc="/loader-scenes/slinky-grid.html?v=full-type-playback-1&look=sheen"
           canExit={assetsReady}
           onExitStart={() => {
             setPreloaderExiting(true);
