@@ -206,7 +206,7 @@ const PROJECTS = [
     id: "slinky-grid",
     title: "Slinky Grid",
     type: "video",
-    src: "/videos/slinkygrid.mp4",
+    src: "/videos/slinky-grid-web.mp4",
     poster: "/videos/slinkygrid-poster.jpg",
   },
   {
@@ -1398,7 +1398,7 @@ export default function Home() {
         }`}
       >
         <Preloader
-          sceneSrc="/loader-scenes/slinky-grid.html?v=loader-contour-1&look=sheen"
+          sceneSrc="/loader-scenes/slinky-grid.html?v=slinky-playback-1&look=sheen"
           canExit={assetsReady}
           onExitStart={() => {
             setPreloaderExiting(true);

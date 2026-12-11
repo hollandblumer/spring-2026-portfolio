@@ -593,6 +593,7 @@
       textureUrls[8]='/videos/ccnyc-twist-web.mp4';
       textureUrls[11]='/videos/photo-bridge-shuffle-4x5-v2.mp4';
       videoPosterUrls[11]='/optimized-posters/photo-bridge-shuffle-v2.jpg';
+      textureUrls[12]='/videos/slinky-grid-web.mp4';
       textureUrls[22]='/videos/ribbon-fold-web.mp4';
       textureUrls[26]='/videos/paper-wad-transition-4x5.mp4';
       videoPosterUrls[26]='/optimized-posters/paper-wad-transition-4x5.jpg';
@@ -709,7 +710,7 @@
       surface.loading=true;
       const {video,projectIndex}=surface;
       video.addEventListener('loadeddata',()=>{
-        if(homepageSheen&&(projectIndex===10||projectIndex===22)){
+        if(homepageSheen&&[10,12,22].includes(projectIndex)){
           // Keep poster loading and video frames on separate surfaces.
           const canvas=document.createElement('canvas');
           const texture=new THREE.CanvasTexture(canvas);
