@@ -56,14 +56,6 @@ body {
   filter: url(#project-title-contour);
 }
 
-.project-page-reveal :is(h2, p, .project-page-reveal__label) {
-  filter: url(#project-text-contour);
-}
-
-.project-page-reveal__label {
-  display: inline-block;
-}
-
 .project-page-reveal.is-ready {
   pointer-events: auto;
   background: #faf9f6;

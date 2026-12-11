@@ -28,19 +28,19 @@ const FILTER_PROJECT_INDICES = {
   all: [
     29,
     23,
-    5,
+    11,
+    22,
     0,
-    26,
+    12,
     24,
-    2,
+    26,
+    5,
     30,
     32,
     1,
-    11,
-    8,
-    12,
+    2,
     3,
-    22,
+    8,
   ],
   "creative-coding": [23, 32, 29, 30, 0, 2, 26, 3, 6, 7, 5],
   transitions: [30, 26],
@@ -539,8 +539,8 @@ export default function Home() {
   const [spiralIntroReady, setSpiralIntroReady] = useState(false);
   const [projectFilter, setProjectFilter] = useState("all");
   const [filterOpen, setFilterOpen] = useState(false);
-  const [gridEffectStrength, setGridEffectStrength] = useState(0.1);
-  const regularGridEffectStrengthRef = useRef(0.1);
+  const [gridEffectStrength, setGridEffectStrength] = useState(0.2);
+  const regularGridEffectStrengthRef = useRef(0.2);
   const [gridVideosPaused, setGridVideosPaused] = useState(false);
   const [glassButtonRects, setGlassButtonRects] = useState([]);
   const filterRef = useRef(null);
@@ -704,7 +704,7 @@ export default function Home() {
     <main
       className="w-screen h-screen overflow-hidden relative"
       style={{
-        background: "#0e0e0e",
+        background: "#28201B",
         cursor: !showPreloader ? OLIVE_CURSOR : "auto",
       }}
     >
@@ -941,16 +941,11 @@ export default function Home() {
               )}
               <svg width="0" height="0" className="absolute" aria-hidden="true">
                 <defs>
-                  {[
-                    ["project-title-contour", 1.4],
-                    ["project-text-contour", 0.35],
-                  ].map(([id, blur]) => (
-                    <filter key={id} id={id} x="-15%" y="-30%" width="130%" height="160%">
-                      <feGaussianBlur in="SourceGraphic" stdDeviation={blur} result="blur" />
-                      <feColorMatrix in="blur" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -10" result="goo" />
-                      <feComposite in="SourceGraphic" in2="goo" operator="atop" />
-                    </filter>
-                  ))}
+                  <filter id="project-title-contour" x="-15%" y="-30%" width="130%" height="160%">
+                    <feGaussianBlur in="SourceGraphic" stdDeviation="0.55" result="blur" />
+                    <feColorMatrix in="blur" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 12 -5.5" result="goo" />
+                    <feComposite in="SourceGraphic" in2="goo" operator="atop" />
+                  </filter>
                 </defs>
               </svg>
               <div className="project-page-reveal__content">
@@ -965,7 +960,7 @@ export default function Home() {
                     className={`flex h-10 items-center rounded-full bg-black px-5 text-xs font-semibold text-white transition hover:bg-black/75`}
                     aria-label="Close project page"
                   >
-                    <span className="project-page-reveal__label">Close</span>
+                    Close
                   </button>
                 </div>
               </header>
@@ -1014,7 +1009,7 @@ export default function Home() {
                         onClick={() => router.push(gridProject.href)}
                         className={`mb-10 rounded-full bg-black px-7 py-3.5 text-xs font-semibold text-white transition hover:bg-black/75`}
                       >
-                        <span className="project-page-reveal__label">Open project</span>
+                        Open project
                       </button>
                     )}
                     {gridProject.blurb && !gridProject.gallery?.length && (
@@ -1079,7 +1074,7 @@ export default function Home() {
                         onClick={() => router.push(gridProject.href)}
                         className={`mt-10 rounded-full bg-black px-7 py-3.5 text-xs font-semibold text-white transition hover:bg-black/75`}
                       >
-                        <span className="project-page-reveal__label">Open project</span>
+                        Open project
                       </button>
                     )}
                     {gridProject.links?.length > 0 && (
@@ -1092,7 +1087,7 @@ export default function Home() {
                             rel="noreferrer"
                             className={`rounded-full bg-black px-7 py-3.5 text-xs font-semibold text-white transition hover:bg-black/75`}
                           >
-                            <span className="project-page-reveal__label">{link.label}</span>
+                            {link.label}
                           </a>
                         ))}
                       </div>
@@ -1413,7 +1408,7 @@ export default function Home() {
         }`}
       >
         <Preloader
-          sceneSrc="/loader-scenes/slinky-grid.html?v=full-type-playback-1&look=sheen"
+          sceneSrc="/loader-scenes/slinky-grid.html?v=two-column-gallery-2&look=sheen"
           canExit={assetsReady}
           onExitStart={() => {
             setPreloaderExiting(true);
