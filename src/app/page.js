@@ -31,6 +31,7 @@ const FILTER_PROJECT_INDICES = {
     5,
     0,
     26,
+    24,
     3,
     30,
     32,
@@ -144,7 +145,7 @@ const PROJECTS = [
     title: "CCNYC Twist",
     type: "video",
     src: "/videos/ccnyc-twist-web.mp4",
-    poster: "/videos/ccnyc-twist-poster.jpg",
+    poster: "/optimized-posters/ccnyc-twisted.jpg",
     blurb:
       "CCNYC Twist is built around linear interpolation, using it to move each letter smoothly between positions and create the free-flowing quality I love. Rather than snapping from one state to another, the letterforms continuously ease, stretch, and twist into place, making the typography feel loose and alive.\n\nI also wanted the supporting event information to appear directly on the letters and travel with them. To keep that text readable, I deliberately separated its behavior from the deformation applied to the larger letterforms. The main type is free to stretch and distort, while the additional text moves with the letters without being pulled out of shape. That contrast lets the composition stay expressive without sacrificing the information it needs to communicate.",
   },
@@ -704,7 +705,7 @@ export default function Home() {
     <main
       className="w-screen h-screen overflow-hidden relative"
       style={{
-        background: "#0e0e0e",
+        background: "#202216",
         cursor: !showPreloader ? OLIVE_CURSOR : "auto",
       }}
     >
@@ -1413,7 +1414,7 @@ export default function Home() {
         }`}
       >
         <Preloader
-          sceneSrc="/loader-scenes/slinky-grid.html?v=preview-playback-3&look=sheen"
+          sceneSrc="/loader-scenes/slinky-grid.html?v=olive-background-1&look=sheen"
           canExit={assetsReady}
           onExitStart={() => {
             setPreloaderExiting(true);

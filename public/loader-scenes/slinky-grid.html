@@ -594,6 +594,7 @@
       textureUrls[2]='/videos/grid-preview/typeexperiments.mp4';
       videoPosterUrls[2]='/optimized-posters/type-experiments.webp';
       textureUrls[8]='/videos/ccnyc-twist-web.mp4';
+      videoPosterUrls[8]='/optimized-posters/ccnyc-twisted.jpg';
       textureUrls[11]='/videos/photo-bridge-shuffle-4x5-v2.mp4';
       videoPosterUrls[11]='/optimized-posters/photo-bridge-shuffle-v2.jpg';
       textureUrls[12]='/videos/slinky-grid-web.mp4';
@@ -621,7 +622,7 @@
     const renderer=new THREE.WebGLRenderer({antialias:false,alpha:true,powerPreference:'high-performance'});
     renderer.outputColorSpace=THREE.SRGBColorSpace;
     renderer.toneMapping=THREE.NoToneMapping;
-    const gridBackground=homepageSheen?0x0e0e0e:0xf0efef;
+    const gridBackground=homepageSheen?0x202216:0xf0efef;
     renderer.setPixelRatio(Math.min(devicePixelRatio,homepageSheen?2:1.5));renderer.setSize(innerWidth,innerHeight);renderer.setClearColor(gridBackground,1);document.body.prepend(renderer.domElement);
     const camera=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,.1,100);camera.position.z=1.5;
     const scene=new THREE.Scene(),group=new THREE.Group();scene.add(group);
