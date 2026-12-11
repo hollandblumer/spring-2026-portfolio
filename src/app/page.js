@@ -1413,7 +1413,7 @@ export default function Home() {
         }`}
       >
         <Preloader
-          sceneSrc="/loader-scenes/slinky-grid.html?v=preview-playback-2&look=sheen"
+          sceneSrc="/loader-scenes/slinky-grid.html?v=preview-playback-3&look=sheen"
           canExit={assetsReady}
           onExitStart={() => {
             setPreloaderExiting(true);
