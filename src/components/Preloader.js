@@ -14,6 +14,7 @@ export default function Preloader({
   projectOpen = false,
   videosPaused = false,
   canExit = false,
+  sceneSrc = "/loader-scenes/slinky-grid.html?v=visible-videos-71",
 }) {
   const frameRef = useRef(null);
   const frameLoadedRef = useRef(false);
@@ -208,7 +209,7 @@ export default function Preloader({
     >
       <iframe
         ref={frameRef}
-        src="/loader-scenes/slinky-grid.html?v=visible-videos-48"
+        src={sceneSrc}
         title="Loading portfolio"
         className="portfolio-grid-frame absolute inset-0 h-full w-full border-0"
         onLoad={handleLoad}

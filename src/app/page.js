@@ -19,32 +19,33 @@ const LINKEDIN_URL = "https://linkedin.com/in/hollandblumer";
 const PROJECT_FILTERS = [
   { value: "all", label: "Featured" },
   { value: "creative-coding", label: "Creative Coding" },
+  { value: "transitions", label: "Transitions" },
   { value: "fullstack-projects", label: "Fullstack Projects" },
   { value: "cms-websites", label: "CMS Websites" },
 ];
 
 const FILTER_PROJECT_INDICES = {
   all: [
-    2,
-    26,
-    25,
-    27,
+    29,
+    23,
+    5,
     0,
+    26,
     3,
-    10,
-    13,
-    ...Array.from({ length: 25 }, (_, index) => index).filter(
-      (index) =>
-        ![0, 2, 3, 4, 6, 10, 11, 13, 14, 17, 19, 20, 21, 23, 24].includes(
-          index,
-        ),
-    ),
+    30,
+    32,
+    1,
     11,
-    28,
+    7,
+    8,
+    12,
+    2,
+    22,
   ],
-  "creative-coding": [0, 2, 26, 27, 25, 13, 10, 3, 6, 15, 7, 9, 5],
+  "creative-coding": [23, 32, 29, 30, 0, 2, 26, 3, 6, 7, 5],
+  transitions: [30, 26],
   "fullstack-projects": [1, 4, 11, 22, 23],
-  "cms-websites": [8, 18, 12, 17, 19, 20, 24, 21],
+  "cms-websites": [8, 12, 17, 19, 20, 24, 21],
 };
 const PROJECTS = [
   {
@@ -103,24 +104,13 @@ const PROJECTS = [
     poster: "/optimized-posters/3d-motion-marbling.webp",
     href: "/3d-motion-marbling/",
     blurb:
-      "Water marbling... but make it digital. Another project I worked on toward the end of my program at the Recurse Center was inspired by water marbling, as I wanted to recreate those patterns without the mess. I also wanted my hand to become the comb instead, to form the pattern on the canvas.\n\nThe marbling itself is drawn on an HTML canvas, and the pigment is made from layers of color, noise, and displacement, so the hand pushes and stretches the pixels instead of just drawing flat lines. That's what gives it a more liquid, marbled feel, since the colors drag into each other and leave trails based on how the hand moves.\n\nTo make that work, I started with MediaPipe for real-time hand tracking. MediaPipe gave me 21 points for the wrist, knuckles, and fingertips, but on its own it felt more like a skeleton than a hand. I wanted the interaction to have more form and volume, so I began linking those MediaPipe points to the MANO hand model.\n\nA lot of the project became about getting those two systems to line up. MediaPipe and MANO do not naturally agree on orientation, handedness, depth, or how the fingers should bend, so I had to map the tracked points onto the MANO joints and keep tuning the alignment until the thumb, fingertips, and finger curl moved with my actual hand.\n\nThen I had to address backend bugs. I built a Python/FastAPI backend for the MANO fitting, since it was too heavy to run directly in the browser. The browser handles the webcam and MediaPipe tracking, sends the landmarks over, and the backend solves the pose and sends the fitted mesh back. I deployed that backend separately on Render so the public version could use the MANO model without committing those files directly into my portfolio repo.\n\nThe final piece is a mix of creative coding, computer vision, and 3D model fitting: a browser-based marbling tool where your hand becomes the rake moving through the pigment.",
-  },
-  {
-    id: "templates",
-    title: "Templates",
-    type: "video",
-    src: "/videos/templates-optimized.mp4",
-    poster: "/videos/templates-poster.jpg",
-    href: "/templates",
-  },
-  {
-    id: "noony",
-    title: "Noony",
-    type: "video",
-    src: "/videos/noony-optimized.mp4",
-    poster: "/optimized-posters/noony.webp",
-    blurb:
-      "This animation was made for a friend's DJ set and built around the feeling of pressure building inside a poster. The stacked NOONY text pulls itself into place, then gets caught in a pulsing vortex that twists and distorts the center without ever fully breaking the composition apart.\n\nWhat I like about it is the tension between legibility and motion. The type stretches, settles, and then starts oscillating again, so it feels less like a static flyer and more like the set is already in motion before the music even starts. The grain, deep reds, and spiral distortion push it into something a little delirious, which felt right for the energy of the night.",
+      "I was inspired by traditional water marbling and wanted to recreate the process digitally, using my hands to manipulate the paint. I started with MediaPipe for hand tracking, but wanted to work with more points than its 21 landmarks because the representation felt too skeletal.\n\nAfter researching ways to show a fuller hand, I landed on the MANO hand model developed by the Max Planck Institute, which has 778 vertices. I started experimenting with ways to map MediaPipe's 21 landmarks to the MANO model, eventually using Python optimization to fit the 3D hand to my movements.\n\nInitially, I hosted the MANO model and optimization code on a Render backend. However, every hand movement required another server request, and even testing it myself overwhelmed the free tier. I began exploring a regression-based approach using ONNX to reduce the need for repeated Python optimization and make the interaction more efficient.\n\nI then moved toward Cloudflare, partly because I wanted password protection for the project. I also wanted to restrict access to the MANO model files so visitors couldn't freely download the underlying hand geometry.",
+    links: [
+      {
+        label: "Open interactive project",
+        href: "https://3d-motion-marbling.hollandblumer.workers.dev/",
+      },
+    ],
   },
   {
     id: "checkerboard-in-motion",
@@ -153,7 +143,7 @@ const PROJECTS = [
     id: "ccnyc-twist",
     title: "CCNYC Twist",
     type: "video",
-    src: "/videos/ccnyc-twist.mp4",
+    src: "/videos/ccnyc-twist-web.mp4",
     poster: "/videos/ccnyc-twist-poster.jpg",
     blurb:
       "CCNYC Twist is built around linear interpolation, using it to move each letter smoothly between positions and create the free-flowing quality I love. Rather than snapping from one state to another, the letterforms continuously ease, stretch, and twist into place, making the typography feel loose and alive.\n\nI also wanted the supporting event information to appear directly on the letters and travel with them. To keep that text readable, I deliberately separated its behavior from the deformation applied to the larger letterforms. The main type is free to stretch and distort, while the additional text moves with the letters without being pulled out of shape. That contrast lets the composition stay expressive without sacrificing the information it needs to communicate.",
@@ -192,8 +182,8 @@ const PROJECTS = [
     id: "grid-layouts",
     title: "Grid Layouts",
     type: "video",
-    src: "/videos/Card Layout.mp4",
-    poster: "/videos/card-layout-poster.jpg",
+    src: "/videos/photo-bridge-shuffle-4x5-v2.mp4",
+    poster: "/optimized-posters/photo-bridge-shuffle-v2.jpg",
     blurb:
       "Card Layout\nAfter getting better at shuffling cards, I was inspired to turn that motion into a grid layout. I wanted the deck to reorganize itself into something structured while still feeling playful and physical.\n\nSlinky Layout\nThis layout was inspired by the slinkiness and twisting motion of a project I made recently. I wanted the grid to bend, stretch, and loop through space while keeping the cards usable.",
     gallery: [
@@ -303,21 +293,6 @@ const PROJECTS = [
       "Concept\nEvery week, a different artist or designer creates a poster for a Creative Coding NYC meetup. As a CCNYC organizer and officer, I saw an opportunity to make these posters a more memorable part of the organization’s website while building an evolving archive of the community’s creative work.\n\nExperience\nI wanted the transition into the gallery to feel just as expressive as the posters themselves. Rather than placing the work in a static grid, I designed the posters to drift, bend, and move as if they were floating in the wind. The motion turns browsing the archive into a playful, immersive experience while still allowing each artist’s work to take center stage.\n\nBuild\nI built the Creative Coding NYC Gallery with Next.js, TypeScript, Three.js, WebGL, and custom GLSL shaders. The result is a rotating digital showcase that celebrates the visual identity of each weekly meetup and gives CCNYC a living gallery that can continue to grow alongside its community.",
   },
   {
-    id: "divot-promo",
-    title: "Divot Promo",
-    type: "image",
-    src: "/videos/divot-logo.jpeg",
-    poster: "/videos/divot-logo.jpeg",
-    blurb:
-      "A web app built with React and AWS (Amplify, Cognito, Lambda, DynamoDB) for people to help their favorite brands become more eco-friendly.\n\nDivot was created with a focus on sustainability, addressing the hesitations that surfaced with every purchase I made. When I seek answers about the impact of my purchases, the information can be overwhelming, superficial, and difficult to track. At the same time, some brands are making genuine efforts that often get overshadowed. This platform aims to bridge the gap between brands and consumers, fostering transparency and communication while also showcasing eco-friendly brand efforts.\n\nI first learned how to use AWS Amplify and React during a project at Dartmouth, and that experience sparked my interest in building something on my own. Post-graduation, I was eager to continue learning, so I made the difficult decision to tell the amazing team at Hyundai that I wasn’t coming back to work in automotive. Instead, I set out to build this app from scratch—not just as a personal project, but as a way to refine my skills and explore my passion for technology and sustainability.\n\nI developed Divot using React for the frontend and AWS Amplify for authentication and backend services, implementing role-based access to differentiate between brands and consumers. Users could create profiles, submit verified sustainability suggestions, and track their contributions over time. I personally reviewed and approved these suggestions to ensure accuracy, creating a system that rewarded engaged users with milestones while maintaining transparency.\n\nThis project was a deep dive into GraphQL, AWS Lambda, IAM roles, and state management, pushing me to problem-solve across different aspects of full-stack development. More than just a technical exercise, building Divot reinforced my commitment to creating technology that makes information more accessible and actionable—especially in a space as crucial as sustainability.",
-    links: [
-      {
-        label: "View GitHub",
-        href: "https://github.com/hollandblumer6/version4/blob/main/divot/src/components/follower/SuggestionSupporterBrand.jsx",
-      },
-    ],
-  },
-  {
     id: "floating-books",
     title: "Floating Books",
     type: "video",
@@ -328,7 +303,7 @@ const PROJECTS = [
     id: "ribbon-fold",
     title: "Ribbon Fold",
     type: "video",
-    src: "/videos/Ribbon Fold.mp4",
+    src: "/videos/ribbon-fold-web.mp4",
     poster: "/optimized-posters/ribbon-fold.webp",
   },
   {
@@ -360,7 +335,50 @@ const PROJECTS = [
     blurb:
       "An optimized NFC antenna design for a L'Oreal-sponsored wearable UV sensor later commercialized as My Skin Track UV. The antenna connectivity was tested and validated through PCB prototypes assembled using electroplating, laser cutting, and soldering.",
   },
+  {
+    id: "paper-wad-transition",
+    title: "Paper Wad Transition",
+    type: "video",
+    src: "/videos/paper-wad-transition-4x5.mp4",
+    poster: "/optimized-posters/paper-wad-transition-4x5.jpg",
+    blurb:
+      "A tactile page transition that crumples one composition into a paper wad, swaps the artwork while the sheet is closed, and unfolds into the next composition.",
+  },
+  {
+    id: "inflated-photo",
+    title: "Inflated Photograph",
+    type: "video",
+    src: "/videos/inflated-photo-preview.mp4?v=straight-1",
+    poster: "/optimized-posters/inflated-photo.jpg",
+    href: "/inflated-photo-4x5.html",
+    openDirectly: true,
+    blurb:
+      "A soft-body photograph inflated into a responsive cushion. This 4:5 presentation faces the object directly toward the viewer while preserving its soft movement and rounded depth.",
+  },
+  {
+    id: "creative-events-brooklyn",
+    title: "Creative Events Brooklyn",
+    type: "video",
+    src: "/videos/creative-events-brooklyn.mp4",
+    poster: "/optimized-posters/creative-events-brooklyn.jpg",
+    blurb:
+      "An animated event piece for Creative Events Brooklyn, combining a vertical poster composition with tightly paced motion.",
+  },
+  {
+    id: "doom-scroll",
+    title: "Doom Scroll",
+    type: "video",
+    src: "/videos/doom-scroll-hollandblumer-angled-first.mp4",
+    poster: "/optimized-posters/doom-scroll.jpg",
+  },
 ];
+
+const HOME_PROJECT_INDICES = PROJECTS.flatMap((project, index) =>
+  ["chargepoint", "cheryl-fudge", "aj-integrated", "meredith-norvell", "rip-open", "uv-sense", "inflated-photo", "american-seasons"].includes(project.id)
+    ? []
+    : [index],
+);
+const HOME_PROJECTS = HOME_PROJECT_INDICES.map((index) => PROJECTS[index]);
 
 function InstagramIcon(props) {
   return (
@@ -520,12 +538,10 @@ export default function Home() {
   const [spiralIntroReady, setSpiralIntroReady] = useState(false);
   const [projectFilter, setProjectFilter] = useState("all");
   const [filterOpen, setFilterOpen] = useState(false);
-  const gridMorphEnabled = true;
-  const [gridEffectStrength, setGridEffectStrength] = useState(1.3);
-  const regularGridEffectStrengthRef = useRef(1.3);
+  const [gridEffectStrength, setGridEffectStrength] = useState(0.1);
+  const regularGridEffectStrengthRef = useRef(0.1);
   const [gridVideosPaused, setGridVideosPaused] = useState(false);
   const [glassButtonRects, setGlassButtonRects] = useState([]);
-  const effectDemoRanRef = useRef(false);
   const filterRef = useRef(null);
   const [projectRevealDone, setProjectRevealDone] = useState(false);
   const [uvSenseOpen, setUvSenseOpen] = useState(false);
@@ -571,26 +587,6 @@ export default function Home() {
     };
   }, [preloaderExiting]);
 
-  useEffect(() => {
-    if (!preloaderAnimationDone || effectDemoRanRef.current) return undefined;
-    effectDemoRanRef.current = true;
-    const delay = window.setTimeout(() => {
-      const startStrength = 1.3;
-      const targetStrength = 0.4;
-      const startedAt = performance.now();
-      const duration = 700;
-      let frame;
-      const animate = (now) => {
-        const progress = Math.min(1, (now - startedAt) / duration);
-        const eased = 1 - Math.pow(1 - progress, 3);
-        setGridEffectStrength(startStrength - eased * (startStrength - targetStrength));
-        if (progress < 1) frame = requestAnimationFrame(animate);
-      };
-      frame = requestAnimationFrame(animate);
-      return () => cancelAnimationFrame(frame);
-    }, 450);
-    return () => clearTimeout(delay);
-  }, [preloaderAnimationDone]);
 
   useEffect(() => {
     let frame;
@@ -621,8 +617,9 @@ export default function Home() {
   }, [gridProjectIndex, menuOpen, preloaderAnimationDone, filterOpen]);
 
   const handleIndexChange = useCallback((slideNumber) => {
-    setCurrentSlide(slideNumber);
-    setActiveIndex(slideNumber - 1);
+    const index = HOME_PROJECT_INDICES[slideNumber - 1];
+    setCurrentSlide(index + 1);
+    setActiveIndex(index);
     setExpandedProjectId(null);
   }, []);
 
@@ -693,8 +690,9 @@ export default function Home() {
   };
 
   const handleStepProject = (direction) => {
-    const nextIndex =
-      (activeIndex + direction + PROJECTS.length) % PROJECTS.length;
+    const position = HOME_PROJECT_INDICES.indexOf(activeIndex);
+    const count = HOME_PROJECT_INDICES.length;
+    const nextIndex = HOME_PROJECT_INDICES[(position + direction + count) % count];
 
     setExpandedProjectId(null);
     setActiveIndex(nextIndex);
@@ -705,8 +703,7 @@ export default function Home() {
     <main
       className="w-screen h-screen overflow-hidden relative"
       style={{
-        // red background: "#E33003"
-        background: "#ffffff",
+        background: "#0e0e0e",
         cursor: !showPreloader ? OLIVE_CURSOR : "auto",
       }}
     >
@@ -715,8 +712,8 @@ export default function Home() {
         (!showPreloader || showSpiralDuringPreloader) && (
           <div className="animate-in fade-in duration-500">
             <ImageSpiralCarousel
-              mediaItems={PROJECTS}
-              currentIndex={activeIndex}
+              mediaItems={HOME_PROJECTS}
+              currentIndex={HOME_PROJECT_INDICES.indexOf(activeIndex)}
               onIndexChange={handleIndexChange}
               className={showSpiralDuringPreloader ? "z-[30]" : "z-[8]"}
               particlesVisible={!showPreloader}
@@ -996,6 +993,15 @@ export default function Home() {
                     <p className="mt-3 text-xs leading-5 text-black/45">Design, development<br />and motion</p>
                   </div>
                   <div className="min-w-0">
+                    {gridProject.id === "poster-blueprint" && gridProject.href && (
+                      <button
+                        type="button"
+                        onClick={() => router.push(gridProject.href)}
+                        className={`mb-10 rounded-full bg-black px-7 py-3.5 text-xs font-semibold text-white transition hover:bg-black/75 ${bricolage.className}`}
+                      >
+                        Open project
+                      </button>
+                    )}
                     {gridProject.blurb && !gridProject.gallery?.length && (
                       <p className="max-w-3xl whitespace-pre-line text-lg leading-8 sm:text-xl sm:leading-9">
                         {gridProject.blurb}
@@ -1052,7 +1058,7 @@ export default function Home() {
                         })}
                       </div>
                     )}
-                    {gridProject.href && (
+                    {gridProject.href && gridProject.id !== "poster-blueprint" && (
                       <button
                         type="button"
                         onClick={() => router.push(gridProject.href)}
@@ -1244,11 +1250,28 @@ export default function Home() {
                 {isProjectExpanded &&
                   activeProject.blurb &&
                   !activeProject.href && (
-                    <p
-                      className={`mt-4 min-h-0 flex-1 overflow-y-auto overscroll-contain whitespace-pre-line pr-2 text-sm leading-6 text-[rgba(241,236,224,0.92)] [touch-action:pan-y] sm:text-[15px] sm:leading-7 ${bricolage.className}`}
-                    >
-                      {activeProject.blurb}
-                    </p>
+                    <div className="mt-4 min-h-0 flex-1 overflow-y-auto overscroll-contain pr-2 [touch-action:pan-y]">
+                      <p
+                        className={`whitespace-pre-line text-sm leading-6 text-[rgba(241,236,224,0.92)] sm:text-[15px] sm:leading-7 ${bricolage.className}`}
+                      >
+                        {activeProject.blurb}
+                      </p>
+                      {activeProject.links?.length > 0 && (
+                        <div className="mt-5 flex flex-wrap gap-3">
+                          {activeProject.links.map((link) => (
+                            <a
+                              key={link.href}
+                              href={link.href}
+                              target="_blank"
+                              rel="noreferrer"
+                              className={`rounded-full bg-white px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.1em] text-black transition hover:bg-white/80 ${bricolage.className}`}
+                            >
+                              {link.label}
+                            </a>
+                          ))}
+                        </div>
+                      )}
+                    </div>
                   )}
               </div>
             </div>
@@ -1301,7 +1324,7 @@ export default function Home() {
                   </div>
                   <div className="mt-5 overflow-y-auto pr-1">
                     <div className="grid gap-4 sm:grid-cols-3">
-                      {PROJECTS.map((project, index) => (
+                      {HOME_PROJECTS.map((project, index) => (
                         <button
                           key={project.id}
                           type="button"
@@ -1309,7 +1332,7 @@ export default function Home() {
                             event.preventDefault();
                             event.stopPropagation();
                           }}
-                          onClick={() => handleSelectProject(index)}
+                          onClick={() => handleSelectProject(HOME_PROJECT_INDICES[index])}
                           className="overflow-hidden rounded-[20px] border border-[rgba(112,82,8,0.16)] bg-[rgba(255,255,255,0.4)] text-left transition hover:bg-[rgba(255,255,255,0.6)]"
                         >
                           <div className="aspect-[1/1.3] w-full overflow-hidden bg-[rgba(112,82,8,0.08)]">
@@ -1375,6 +1398,7 @@ export default function Home() {
         }`}
       >
         <Preloader
+          sceneSrc="/loader-scenes/slinky-grid.html?v=loader-contour-1&look=sheen"
           canExit={assetsReady}
           onExitStart={() => {
             setPreloaderExiting(true);
@@ -1384,7 +1408,6 @@ export default function Home() {
           onSelectProject={handleOpenGridProject}
           projectIndices={FILTER_PROJECT_INDICES[projectFilter]}
           projectFilter={projectFilter}
-          morphEnabled={gridMorphEnabled}
           effectStrength={gridEffectStrength}
           glassRects={glassButtonRects}
           projectOpen={Boolean(gridProject || uvSenseOpen)}

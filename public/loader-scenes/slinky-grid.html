@@ -44,6 +44,7 @@
     .loader-bg{position:absolute;inset:0;background:#000;transition:opacity .5s ease}
     .loader.is-exiting .loader-bg{opacity:0}
     .loader canvas{position:absolute;inset:0;display:block;width:100%;height:100%}
+    .loader--contour canvas{filter:url(#loader-clean-contour)}
     .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 
     @media(max-width:768px){
@@ -71,10 +72,23 @@
     <canvas id="loaderCanvas" aria-hidden="true"></canvas>
   </div>
 
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <filter id="loader-clean-contour" x="-50%" y="-50%" width="200%" height="200%">
+        <feGaussianBlur in="SourceGraphic" stdDeviation="4" result="blur"/>
+        <feColorMatrix in="blur" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -10" result="goo"/>
+        <feComposite in="SourceGraphic" in2="goo" operator="atop"/>
+      </filter>
+    </defs>
+  </svg>
+
   <!-- classic script: defines window.Loader before the module body runs -->
   <script>
   (function () {
     "use strict";
+
+    var homepageLoader = new URLSearchParams(location.search).get("look") === "sheen";
+    if (homepageLoader) document.querySelector(".loader").classList.add("loader--contour");
 
     var CONFIG = {
       label: "loading",
@@ -82,16 +96,16 @@
       background: [0.0, 0.0, 0.0],
       text: [1.0, 1.0, 1.0],
       fontStack: 'Inter, "Helvetica Neue", system-ui, sans-serif',
-      fontWeight: 700,
+      fontWeight: homepageLoader ? 800 : 700,
       glyphFill: 0.34,
       lensRadius: 0.44,
       thickness: 1.20,
       ior: 1.35,
-      dispersion: 0.05,
+      dispersion: homepageLoader ? 0 : 0.05,
       barrel: 0.26,
       compensate: 0.5,
       vignette: 0.24,
-      splitStrength: 0.007,
+      splitStrength: homepageLoader ? 0 : 0.007,
       autoCeiling: 0.94,
       swellMax: 0.30,
       refractFloor: 0.00,
@@ -357,6 +371,17 @@
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(function () { renderedPercent = -1; });
     }
+    if (homepageLoader && document.fonts) {
+      var interStylesheet = document.createElement("link");
+      interStylesheet.rel = "stylesheet";
+      interStylesheet.href = "https://fonts.googleapis.com/css2?family=Inter:wght@800&display=swap";
+      interStylesheet.onload = function () {
+        document.fonts.load('800 32px "Inter"', "0123456789").then(function () {
+          renderedPercent = -1;
+        }).catch(function () {});
+      };
+      document.head.appendChild(interStylesheet);
+    }
 
     function finish() {
       finished = true;
@@ -556,13 +581,30 @@
     /* ---------- gallery ---------- */
     import * as THREE from '/vendor/three.module.min.js';
 
-    const textureUrls=['/videos/springcompilation.mp4','/optimized-posters/poster-blueprint.webp','/optimized-posters/type-experiments.webp','/videos/count.mp4','/optimized-posters/3d-motion-marbling.webp','/videos/templates-optimized.mp4','/videos/noony-optimized.mp4','https://assets.codepen.io/9259849/5cc44ca4-52f5-4d90-98a1-0d993bc4b837.mp4','/videos/katiegrover.mp4','/optimized-posters/design-splash.webp','/videos/ccnyc-twist.mp4','/projects/chargepoint.png','/videos/seasons.mp4','/videos/Card Layout.mp4','/videos/slinkygrid.mp4','/videos/Rip open.mp4?v=2','/videos/Sign warp.mp4','/videos/cherylfudge.mp4','/videos/meredith.mp4','/videos/kelsey.mp4','/videos/aj-integrated.mp4','/videos/collwick rotation.mp4','/videos/ccnyc-gallery-video.mp4','/videos/divot-logo.jpeg','/videos/floating-books-optimized.mp4','/videos/Ribbon Fold.mp4','/videos/ccnyc-showcase-4x5.mp4','/videos/smear-transition.mp4','/optimized-posters/uv-sense.webp'];
-    const videoPosterUrls=['/optimized-posters/spring.webp',null,null,'/optimized-posters/count.webp',null,'/videos/templates-poster.jpg','/optimized-posters/noony.webp','/optimized-posters/checkerboard.webp','/optimized-posters/canvas-particles.webp',null,'/videos/ccnyc-twist-poster.jpg',null,'/optimized-posters/american-seasons.webp','/videos/card-layout-poster.jpg','/videos/slinkygrid-poster.jpg','/videos/Rip open.png','/optimized-posters/sign-warp.webp','/projects/cherylfudge.png','/optimized-posters/meredith.webp','/videos/kelsey-poster.jpg','/videos/aj-integrated-poster.jpg','/videos/collwick-rotation-poster.jpg','/optimized-posters/ccnyc-gallery.webp',null,'/videos/floating-books-poster.jpg','/optimized-posters/ribbon-fold.webp','/optimized-posters/ccnyc-showcase.webp','/videos/smear-transition-poster.jpg',null];
+    const textureUrls=['/videos/springcompilation.mp4','/optimized-posters/poster-blueprint.webp','/optimized-posters/type-experiments.webp','/videos/count.mp4','/optimized-posters/3d-motion-marbling.webp','https://assets.codepen.io/9259849/5cc44ca4-52f5-4d90-98a1-0d993bc4b837.mp4','/videos/katiegrover.mp4','/optimized-posters/design-splash.webp','/videos/ccnyc-twist.mp4','/projects/chargepoint.png','/videos/seasons.mp4','/videos/Card Layout.mp4','/videos/slinkygrid.mp4','/videos/Rip open.mp4?v=2','/videos/Sign warp.mp4','/videos/cherylfudge.mp4','/videos/meredith.mp4','/videos/kelsey.mp4','/videos/aj-integrated.mp4','/videos/collwick rotation.mp4','/videos/ccnyc-gallery-video.mp4','/videos/floating-books-optimized.mp4','/videos/Ribbon Fold.mp4','/videos/ccnyc-showcase-4x5.mp4','/videos/smear-transition.mp4','/optimized-posters/uv-sense.webp','/videos/paper-wad-transition-preview.mp4?v=full-loop-3','/videos/inflated-photo-preview.mp4?v=straight-1','/videos/creative-events-brooklyn.mp4'];
+    const homepageSheen=new URLSearchParams(location.search).get('look')==='sheen';
+    if(homepageSheen){
+      textureUrls[4]='/projects/3dmotionmarbling.png';
+    }else{
+      for(const index of [0,3,6,8,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,28])textureUrls[index]=textureUrls[index].replace('/videos/','/videos/grid-preview/');
+    }
+    const videoPosterUrls=['/optimized-posters/spring.webp',null,null,'/optimized-posters/count.webp',null,'/optimized-posters/checkerboard.webp','/optimized-posters/canvas-particles.webp',null,'/videos/ccnyc-twist-poster.jpg',null,'/optimized-posters/american-seasons.webp','/videos/card-layout-poster.jpg','/videos/slinkygrid-poster.jpg','/videos/Rip open.png','/optimized-posters/sign-warp.webp','/projects/cherylfudge.png','/optimized-posters/meredith.webp','/videos/kelsey-poster.jpg','/videos/aj-integrated-poster.jpg','/videos/collwick-rotation-poster.jpg','/optimized-posters/ccnyc-gallery.webp','/videos/floating-books-poster.jpg','/optimized-posters/ribbon-fold.webp','/optimized-posters/ccnyc-showcase.webp','/videos/smear-transition-poster.jpg',null,'/transitions/paper-wad/art/grid-poster.jpg','/optimized-posters/inflated-photo.jpg','/optimized-posters/creative-events-brooklyn.jpg'];
+    if(homepageSheen){
+      textureUrls[8]='/videos/ccnyc-twist-web.mp4';
+      textureUrls[11]='/videos/photo-bridge-shuffle-4x5-v2.mp4';
+      videoPosterUrls[11]='/optimized-posters/photo-bridge-shuffle-v2.jpg';
+      textureUrls[22]='/videos/ribbon-fold-web.mp4';
+      textureUrls[26]='/videos/paper-wad-transition-4x5.mp4';
+      videoPosterUrls[26]='/optimized-posters/paper-wad-transition-4x5.jpg';
+      textureUrls.push('/videos/doom-scroll-hollandblumer-angled-first.mp4');
+      videoPosterUrls.push('/optimized-posters/doom-scroll.jpg');
+    }
     assetsTotal=textureUrls.length+1;
     const renderer=new THREE.WebGLRenderer({antialias:false,alpha:true,powerPreference:'high-performance'});
     renderer.outputColorSpace=THREE.SRGBColorSpace;
     renderer.toneMapping=THREE.NoToneMapping;
-    renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.setClearColor(0xffffff,1);document.body.prepend(renderer.domElement);
+    const gridBackground=homepageSheen?0x0e0e0e:0xf0efef;
+    renderer.setPixelRatio(Math.min(devicePixelRatio,homepageSheen?2:1.5));renderer.setSize(innerWidth,innerHeight);renderer.setClearColor(gridBackground,1);document.body.prepend(renderer.domElement);
     const camera=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,.1,100);camera.position.z=1.5;
     const scene=new THREE.Scene(),group=new THREE.Group();scene.add(group);
     const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2(-2,-2),clock=new THREE.Clock();
@@ -642,8 +684,60 @@
       poster.onerror=()=>{context.fillStyle='#161616';context.fillRect(0,0,2,2);texture.needsUpdate=true;finish()};
       poster.src=posterUrl;
     });
-    const drawCenteredVideo=surface=>{const {video,canvas,context}=surface;if(!canvas.width||!canvas.height||!video.videoWidth||!video.videoHeight)return;const scale=Math.max(canvas.width/video.videoWidth,canvas.height/video.videoHeight),width=video.videoWidth*scale,height=video.videoHeight*scale;context.drawImage(video,(canvas.width-width)/2,(canvas.height-height)/2,width,height)};
-    const ensureVideoSurface=surface=>{if(surface.loading)return;surface.loading=true;const {video,texture}=surface;video.addEventListener('loadeddata',()=>{drawCenteredVideo(surface);texture.needsUpdate=true;surface.ready=true;for(const card of cards)if(card.userData.projectIndex===surface.projectIndex){card.material.uniforms.uTexture.value=texture;card.material.uniforms.uVideoColorFix.value=0}if(surface.wanted)video.play().catch(()=>{})},{once:true});video.src=surface.url;video.load()};
+    function drawCenteredVideo({video,canvas,context,projectIndex}){
+      if(!canvas.width||!canvas.height||!video.videoWidth||!video.videoHeight)return;
+      const containFullPoster=!homepageSheen&&projectIndex===23;
+      const scale=containFullPoster
+        ? Math.min(canvas.width/video.videoWidth,canvas.height/video.videoHeight)*.94
+        : Math.max(canvas.width/video.videoWidth,canvas.height/video.videoHeight);
+      const width=video.videoWidth*scale,height=video.videoHeight*scale;
+      if(containFullPoster){
+        context.fillStyle='#f3eddb';
+        context.fillRect(0,0,canvas.width,canvas.height);
+      }
+      context.drawImage(video,(canvas.width-width)/2,(canvas.height-height)/2,width,height);
+    }
+    function sizeVideoCanvas(surface){
+      const {video,canvas}=surface;
+      if(!homepageSheen||!video.videoWidth||!video.videoHeight)return;
+      const scale=Math.min(1,1920/Math.max(video.videoWidth,video.videoHeight));
+      canvas.width=Math.max(1,Math.round(video.videoWidth*scale));
+      canvas.height=Math.max(1,Math.round(video.videoHeight*scale));
+    }
+    function ensureVideoSurface(surface){
+      if(surface.loading)return;
+      surface.loading=true;
+      const {video,projectIndex}=surface;
+      video.addEventListener('loadeddata',()=>{
+        if(homepageSheen&&(projectIndex===10||projectIndex===22)){
+          // Keep poster loading and video frames on separate surfaces.
+          const canvas=document.createElement('canvas');
+          const texture=new THREE.CanvasTexture(canvas);
+          texture.colorSpace=THREE.SRGBColorSpace;
+          texture.minFilter=THREE.LinearFilter;
+          texture.magFilter=THREE.LinearFilter;
+          texture.generateMipmaps=false;
+          surface.canvas=canvas;
+          surface.context=canvas.getContext('2d',{alpha:false,colorSpace:'srgb'});
+          surface.texture=texture;
+          textures[projectIndex]=texture;
+        }
+        sizeVideoCanvas(surface);
+        drawCenteredVideo(surface);
+        surface.texture.needsUpdate=true;
+        surface.ready=true;
+        for(const card of cards){
+          if(card.userData.projectIndex!==projectIndex)continue;
+          const {uniforms}=card.material;
+          uniforms.uTexture.value=surface.texture;
+          if(homepageSheen)uniforms.uImageAspect.value=surface.canvas.width/surface.canvas.height;
+          uniforms.uVideoColorFix.value=0;
+        }
+        if(surface.wanted)video.play().catch(()=>{});
+      },{once:true});
+      video.src=surface.url;
+      video.load();
+    }
     const [textures,displacement]=await Promise.all([
       Promise.all(textureUrls.map(async (url,index)=>{const t=/\.(mp4|webm)(?:[?#]|$)/i.test(url)?await loadVideoTexture(url,videoPosterUrls[index],index,fallbackCard):await loadTexture(url,fallbackCard);t.colorSpace=THREE.SRGBColorSpace;return t})),
       loadTexture('https://experiments.ricardochance.com/displacement.png',fallbackDisp)
@@ -653,16 +747,18 @@
 
     const texParallax=new THREE.Vector2(),parallaxTarget=new THREE.Vector2();
     const centeredTextureOffset=new THREE.Vector2();
+    const americanSeasonsTextureOffset=new THREE.Vector2(-.02,0);
     const isVideoProject=index=>/\.(mp4|webm)(?:[?#]|$)/i.test(textureUrls[index]||'');
     const CARD_ASPECT=4/5,CARD_HEIGHT=1/CARD_ASPECT;
     const cardHeightScales=Array(textureUrls.length).fill(1),cards=[];
-    const projectHeightScale=projectIndex=>projectIndex===20?.62:1;
-    const cardCount=36;let visibleCardCount=cardCount,columns=innerWidth<=768?2:3,rows=Math.ceil(visibleCardCount/columns),cardScale=.92,spacingX=.95,spacingY=.57,total=rows*spacingY;
+    if(!homepageSheen)cardHeightScales[1]=.484;
+    const projectHeightScale=projectIndex=>!homepageSheen&&projectIndex===18?.62:1;
+    const cardCount=textureUrls.length;let visibleCardCount=cardCount,columns=innerWidth<=768?2:3,rows=Math.ceil(visibleCardCount/columns),cardScale=.92,spacingX=.95,spacingY=.57,total=rows*spacingY;
     for(let i=0;i<cardCount;i++){
       const texture=textures[i%textures.length],image=texture.image,heightScale=cardHeightScales[i%cardHeightScales.length],cardAspect=CARD_ASPECT/heightScale;
       const geometry=new THREE.PlaneGeometry(1,CARD_HEIGHT*heightScale,64,12);
       const projectIndex=i%textures.length;
-      const material=new THREE.ShaderMaterial({vertexShader:vertex,fragmentShader:fragment,side:THREE.DoubleSide,transparent:true,depthWrite:false,uniforms:{uTexture:{value:texture},uDisplacement:{value:displacement},uTexParallax:{value:isVideoProject(projectIndex)?centeredTextureOffset:texParallax},uTexScale:{value:1},uSelectFit:{value:isVideoProject(projectIndex)?1:.92},uOpacity:{value:0},uPathBend:{value:0},uPathAmp:{value:0},uPathTurns:{value:1.5},uHalfW:{value:1},uCenterX:{value:0},uSelectProgress:{value:0},uScaleDelay:{value:0},uDispAmount:{value:0},uAspect:{value:cardAspect},uImageAspect:{value:image?.videoWidth&&image?.videoHeight?image.videoWidth/image.videoHeight:image?.width&&image?.height?image.width/image.height:cardAspect},uVideoColorFix:{value:0}}});
+      const material=new THREE.ShaderMaterial({vertexShader:vertex,fragmentShader:fragment,side:THREE.DoubleSide,transparent:true,depthWrite:false,uniforms:{uTexture:{value:texture},uDisplacement:{value:displacement},uTexParallax:{value:homepageSheen&&projectIndex===10?americanSeasonsTextureOffset:isVideoProject(projectIndex)?centeredTextureOffset:texParallax},uTexScale:{value:homepageSheen&&projectIndex===10?.95:1},uSelectFit:{value:isVideoProject(projectIndex)?1:.92},uOpacity:{value:0},uPathBend:{value:0},uPathAmp:{value:0},uPathTurns:{value:1.5},uHalfW:{value:1},uCenterX:{value:0},uSelectProgress:{value:0},uScaleDelay:{value:0},uDispAmount:{value:0},uAspect:{value:cardAspect},uImageAspect:{value:image?.videoWidth&&image?.videoHeight?image.videoWidth/image.videoHeight:image?.width&&image?.height?image.width/image.height:cardAspect},uVideoColorFix:{value:0}}});
       const mesh=new THREE.Mesh(geometry,material);mesh.userData.index=i;mesh.userData.projectIndex=i%textures.length;mesh.userData.col=i%columns;mesh.userData.row=Math.floor(i/columns);mesh.userData.introDelay=0;mesh.userData.cardAspect=cardAspect;mesh.userData.heightScale=projectHeightScale(projectIndex);mesh.scale.set(cardScale,cardScale*mesh.userData.heightScale,1);group.add(mesh);cards.push(mesh);
     }
 
@@ -678,7 +774,18 @@
     let targetY=total/2,currentY=total/2,velocity=0,dragging=false,moved=false,lastY=0,downX=0,downY=0,hovered=null,selected=null,selection=0,closing=false,pointerMoved=false,trailHover=0,morphEnabled=true,effectStrength=1,videosPaused=false,compactFilter=false,staticFilter=false,staticScrollMax=0;
     function wrap(v,size){return((v+size/2)%size+size)%size-size/2}
     function setCardScale(card,size){card.scale.set(size,size*(card.userData.heightScale||1),1)}
-    function layout(){if(selected)return;for(const card of cards){const rowStart=card.userData.row*columns,itemsInRow=Math.min(columns,visibleCardCount-rowStart),rowColumns=staticFilter?itemsInRow:columns;const x=(card.userData.col-(rowColumns-1)/2)*spacingX;const stagger=morphEnabled&&!staticFilter?card.userData.col*spacingY*.34:0;const y=compactFilter?.12:staticFilter?.42-card.userData.row*spacingY+currentY:wrap(card.userData.row*spacingY+stagger+currentY,total);card.position.set(x,y,0)}}
+    function layout(){
+      if(selected)return;
+      for(const card of cards){
+        const rowStart=card.userData.row*columns;
+        const itemsInRow=Math.min(columns,visibleCardCount-rowStart);
+        const rowColumns=staticFilter?itemsInRow:columns;
+        const x=(card.userData.col-(rowColumns-1)/2)*spacingX;
+        const stagger=morphEnabled&&!staticFilter?card.userData.col*spacingY*.34:0;
+        const y=compactFilter?.12:staticFilter?.42-card.userData.row*spacingY+currentY:wrap(card.userData.row*spacingY+stagger+currentY,total);
+        card.position.set(x,y,0);
+      }
+    }
 
     const cursorEl=document.querySelector('.cursor'),cursorLabel=cursorEl.firstElementChild;let cursorMode='';
     function setCursor(mode){if(mode===cursorMode)return;cursorMode=mode;cursorLabel.textContent=mode==='close'?'×':'View';document.body.classList.toggle('hovering',mode==='view')}
@@ -759,21 +866,22 @@
         card.userData.heightScale=projectHeightScale(projectIndex);
         setCardScale(card,cardScale);
         card.material.uniforms.uTexture.value=texture;
+        card.material.uniforms.uTexScale.value=homepageSheen&&projectIndex===10?.95:1;
         card.material.uniforms.uAspect.value=card.userData.cardAspect/card.userData.heightScale;
-        card.material.uniforms.uTexParallax.value=isVideoProject(projectIndex)?centeredTextureOffset:texParallax;
+        card.material.uniforms.uTexParallax.value=homepageSheen&&projectIndex===10?americanSeasonsTextureOffset:isVideoProject(projectIndex)?centeredTextureOffset:texParallax;
         card.material.uniforms.uSelectFit.value=isVideoProject(projectIndex)?1:.92;
         card.material.uniforms.uImageAspect.value=image?.videoWidth&&image?.videoHeight?image.videoWidth/image.videoHeight:image?.width&&image?.height?image.width/image.height:card.userData.cardAspect;
         card.material.uniforms.uVideoColorFix.value=0;
       });
       rows=Math.max(1,Math.ceil(visibleCardCount/columns));total=Math.max(spacingY,rows*spacingY);
-      const featuredCenterIndex=indices.indexOf(13);
+      const featuredCenterIndex=Math.max(0,indices.indexOf(homepageSheen?23:26));
       const featuredCenterRow=Math.floor(featuredCenterIndex/columns);
       const featuredCenterColumn=featuredCenterIndex%columns;
       const startOffset=isAllFilter?-spacingY*(featuredCenterRow+featuredCenterColumn*.34):0;
       targetY=currentY=startOffset;resize();
     });
 
-    function resize(){renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();postMat.uniforms.uAspect.value.set(camera.aspect,1);const nextColumns=Math.min(innerWidth<=768?2:3,visibleCardCount);if(nextColumns!==columns){columns=nextColumns;rows=Math.max(1,Math.ceil(visibleCardCount/columns));for(let i=0;i<cards.length;i++){cards[i].userData.col=i%columns;cards[i].userData.row=Math.floor(i/columns)}}const visibleH=2*Math.tan(75*Math.PI/360)*camera.position.z,visibleW=visibleH*camera.aspect,widthScale=visibleW/(columns===2?2.25:3.35);cardScale=Math.min(.92,widthScale);spacingX=cardScale*1.04;spacingY=cardScale*CARD_HEIGHT+cardScale*.05;total=Math.max(spacingY,rows*spacingY);staticScrollMax=staticFilter?Math.max(0,(rows-1)*spacingY-.28):0;if(staticFilter){targetY=THREE.MathUtils.clamp(targetY,0,staticScrollMax);currentY=THREE.MathUtils.clamp(currentY,0,staticScrollMax)}for(const card of cards)if(card!==selected&&introDone)setCardScale(card,cardScale);const p=Math.min(devicePixelRatio,1.5)*.85;sceneTarget.setSize(Math.max(1,innerWidth*p),Math.max(1,innerHeight*p));layout()}
+    function resize(){renderer.setPixelRatio(Math.min(devicePixelRatio,homepageSheen?2:1.5));renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();postMat.uniforms.uAspect.value.set(camera.aspect,1);const nextColumns=Math.min(innerWidth<=768?2:3,visibleCardCount);if(nextColumns!==columns){columns=nextColumns;rows=Math.max(1,Math.ceil(visibleCardCount/columns));for(let i=0;i<cards.length;i++){cards[i].userData.col=i%columns;cards[i].userData.row=Math.floor(i/columns)}}const visibleH=2*Math.tan(75*Math.PI/360)*camera.position.z,visibleW=visibleH*camera.aspect,widthScale=visibleW/(columns===2?2.25:3.35);cardScale=homepageSheen&&innerWidth>768?widthScale:Math.min(.92,widthScale);spacingX=cardScale*1.04;spacingY=cardScale*CARD_HEIGHT+cardScale*.05;total=Math.max(spacingY,rows*spacingY);staticScrollMax=staticFilter?Math.max(0,(rows-1)*spacingY-.28):0;if(staticFilter){targetY=THREE.MathUtils.clamp(targetY,0,staticScrollMax);currentY=THREE.MathUtils.clamp(currentY,0,staticScrollMax)}for(const card of cards)if(card!==selected&&introDone)setCardScale(card,cardScale);const p=Math.min(devicePixelRatio,homepageSheen?2:1.5)*(homepageSheen?1:.85);sceneTarget.setSize(Math.max(1,innerWidth*p),Math.max(1,innerHeight*p));layout()}
     addEventListener('resize',resize);resize();
 
     function animate(){
@@ -820,7 +928,7 @@
         else{selection=Math.max(0,selection-dt/.7);const t=1-Math.pow(1-selection,3);selected.position.lerpVectors(selected.userData.fromPos,new THREE.Vector3(0,0,.15),t);const target=Math.min(2.35,innerWidth/innerHeight*2);selected.scale.lerpVectors(selected.userData.fromScale,new THREE.Vector3(target,target,1),t);selected.material.uniforms.uSelectProgress.value=t;selected.material.uniforms.uScaleDelay.value=t;selected.material.uniforms.uDispAmount.value=Math.sin(t*Math.PI)*.95;if(selection<=0){selected.material.uniforms.uSelectProgress.value=selected.material.uniforms.uScaleDelay.value=selected.material.uniforms.uDispAmount.value=0;selected.renderOrder=0;selected=null;closing=false;document.body.classList.remove('open');layout()}}
       }
       trailHover+=((morphEnabled&&((hovered&&!dragging&&pointerMoved)||selected)?1:0)-trailHover)*.12;trailMat.uniforms.uHover.value=morphEnabled?trailHover*(pointerMoved?1:0):0;trailMat.uniforms.uPrev.value=trailA.texture;renderer.setRenderTarget(trailB);renderer.render(trailScene,ortho);[trailA,trailB]=[trailB,trailA];pointerMoved=false;
-      renderer.setRenderTarget(sceneTarget);renderer.setClearColor(0xffffff,1);renderer.clear();renderer.render(scene,camera);
+      renderer.setRenderTarget(sceneTarget);renderer.setClearColor(gridBackground,1);renderer.clear();renderer.render(scene,camera);
       postMat.uniforms.uScene.value=sceneTarget.texture;postMat.uniforms.uTrailMap.value=trailA.texture;postMat.uniforms.uRgbAmount.value=morphEnabled?.12*effectStrength:0;postMat.uniforms.uBlur.value=morphEnabled?.045*effectStrength:0;const fishTarget=morphEnabled?THREE.MathUtils.lerp(-1.12,-1.5,speed)*effectStrength:0;postMat.uniforms.uFisheye.value+=(fishTarget-postMat.uniforms.uFisheye.value)*.08;renderer.setClearColor(0x000000,0);renderer.setRenderTarget(null);renderer.render(postScene,ortho);
     }
     layout();animate();sceneReady=true;
