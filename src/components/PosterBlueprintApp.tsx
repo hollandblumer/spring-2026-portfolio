@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { Upload } from "lucide-react";
 import { BlueprintCanvas } from "@/components/blueprint/BlueprintCanvas";
@@ -15,7 +15,9 @@ import { posterArchive, type DetectedElement, type Poster } from "@/lib/posters"
 
 const ANALYZE_ENDPOINT =
   process.env.NEXT_PUBLIC_POSTER_BLUEPRINT_API_URL ??
-  "http://127.0.0.1:8000/analyze";
+  (process.env.NODE_ENV === "development"
+    ? "http://127.0.0.1:8000/analyze"
+    : "https://poster-blueprint-api.onrender.com/analyze");
 
 function getDefaultElement(poster: Poster) {
   return (
@@ -484,9 +486,14 @@ function CodeSamplePanel({
 function highlightCode(source: string) {
   const isMarkup = /<\/?[a-z][\s\S]*>/i.test(source);
 
-  return source.split("\n").flatMap((line, lineIndex, lines) => {
+  return source.split("\n").map((line, lineIndex, lines) => {
     const tokens = isMarkup ? highlightMarkupLine(line) : highlightCodeLine(line);
-    return lineIndex === lines.length - 1 ? tokens : [...tokens, "\n"];
+    return (
+      <Fragment key={`line-${lineIndex}`}>
+        {tokens}
+        {lineIndex === lines.length - 1 ? null : "\n"}
+      </Fragment>
+    );
   });
 }
 

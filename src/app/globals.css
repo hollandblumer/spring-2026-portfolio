@@ -52,8 +52,15 @@ body {
   font-weight: 800;
 }
 
+.portfolio-contour-title,
 .project-page-reveal h1 {
+  font-weight: 800;
+  letter-spacing: -0.03em;
   filter: url(#project-title-contour);
+}
+
+.portfolio-contour-title--small {
+  filter: url(#project-title-contour-small);
 }
 
 .project-page-reveal.is-ready {
@@ -363,12 +370,11 @@ body {
   }
 
   .portfolio-filter {
-    width: 5rem;
+    width: 6rem;
     min-width: 0;
-    max-width: 5rem;
-    flex: 0 1 5rem;
-    padding-right: 0.55rem;
-    padding-left: 0.55rem;
+    max-width: 6rem;
+    flex: 0 1 6rem;
+    padding-inline: 0.4rem;
   }
 
   .portfolio-filter__prefix {
@@ -748,6 +754,7 @@ nextjs-portal {
   .portfolio-filter__trigger {
     width: 100%;
     min-width: 0;
+    gap: 0.25rem;
   }
 
   .portfolio-filter__trigger > span:not(.portfolio-filter__prefix) {
@@ -803,7 +810,7 @@ nextjs-portal {
 .slideout-menu a,
 .slideout-menu button {
   text-decoration: none;
-  color: #705208;
+  color: #000;
   font-family: var(--font-geist-sans), sans-serif;
   font-weight: 700;
   font-size: 28px;
@@ -817,6 +824,12 @@ nextjs-portal {
   color: inherit;
   font: inherit;
   font-weight: inherit;
+}
+
+.slideout-menu .about-nav-button {
+  color: #000;
+  font-weight: 800;
+  letter-spacing: -0.03em;
 }
 
 .teamples-page {

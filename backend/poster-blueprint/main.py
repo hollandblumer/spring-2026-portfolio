@@ -1,6 +1,8 @@
 import os
 import io
 import json
+import threading
+from functools import lru_cache
 from pathlib import Path
 import cv2
 import numpy as np
@@ -18,6 +20,12 @@ from database import (
 )
 from repository import save_analysis_run
 from schema import graphql_app
+
+
+# Render's smallest instances have very little CPU. Avoid OpenCV creating a
+# thread pool that competes with the web process for the same fractional core.
+cv2.setNumThreads(1)
+cv2.ocl.setUseOpenCL(False)
 
 BASE_DIR = Path(__file__).resolve().parent
 load_dotenv(BASE_DIR / ".env")
@@ -82,6 +90,8 @@ ALLOWED_UPLOAD_FORMATS = {"JPEG", "PNG", "WEBP"}
 MAX_UPLOAD_BYTES = 12 * 1024 * 1024
 MIN_IMAGE_DIMENSION = 64
 MAX_IMAGE_DIMENSION = 6000
+SIFT_REFERENCE_CACHE = None
+SIFT_REFERENCE_CACHE_LOCK = threading.Lock()
 
 
 @app.get("/health")
@@ -98,6 +108,9 @@ async def health():
         "geminiConfigured": bool(os.getenv("GEMINI_API_KEY")),
         "databaseConfigured": is_database_configured(),
         "databaseConnected": database_connected,
+        "siftReferencesCached": (
+            0 if SIFT_REFERENCE_CACHE is None else len(SIFT_REFERENCE_CACHE)
+        ),
         "allowedOrigins": get_allowed_origins(),
     }
 
@@ -128,6 +141,7 @@ SIFT_MIN_GOOD_MATCHES = 6
 
 
 # going through my references folder getting all the code I generated so far
+@lru_cache(maxsize=1)
 def load_references():
     context = ""
 
@@ -146,6 +160,7 @@ def load_references():
     return context
 
 
+@lru_cache(maxsize=1)
 def load_reference_manifest():
     # loading the manifest so gemini knows the categories of things I already have references for
     manifest_path = REFERENCES_DIR / "manifest.json"
@@ -220,6 +235,7 @@ def validate_uploaded_image(file, raw_bytes):
     return image
 
 
+@lru_cache(maxsize=1)
 def list_reference_images():
     # this lets us check which visual examples are sitting in the references folder
     if not REFERENCES_DIR.exists():
@@ -232,8 +248,10 @@ def list_reference_images():
     ]
 
 
-def load_visual_reference_parts(reference_manifest):
+@lru_cache(maxsize=1)
+def load_visual_reference_parts():
     # this turns manifest image files into labeled image parts for gemini
+    reference_manifest = load_reference_manifest()
     parts = []
 
     for feature in reference_manifest.get("features", []):
@@ -265,7 +283,7 @@ def image_bytes_to_gray(raw_bytes):
 
     gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
     height, width = gray.shape[:2]
-    max_size = 900
+    max_size = int(os.getenv("SIFT_MAX_IMAGE_SIZE", "640"))
 
     # smaller images keep this fast while preserving the main visual structure
     if max(height, width) > max_size:
@@ -290,13 +308,63 @@ def feature_by_image_path(reference_manifest):
     return lookup
 
 
+def create_sift_detector():
+    return cv2.SIFT_create(
+        nfeatures=int(os.getenv("SIFT_MAX_FEATURES", "650")),
+        contrastThreshold=float(os.getenv("SIFT_CONTRAST_THRESHOLD", "0.05")),
+    )
+
+
+def get_reference_feature_cache():
+    """Compute reference descriptors once, then reuse them for every upload."""
+    global SIFT_REFERENCE_CACHE
+    if SIFT_REFERENCE_CACHE is not None:
+        return SIFT_REFERENCE_CACHE
+
+    with SIFT_REFERENCE_CACHE_LOCK:
+        if SIFT_REFERENCE_CACHE is not None:
+            return SIFT_REFERENCE_CACHE
+
+        manifest = load_reference_manifest()
+        feature_lookup = feature_by_image_path(manifest)
+        sift = create_sift_detector()
+        cached = []
+
+        for image_path in list_reference_images():
+            feature = feature_lookup.get(image_path)
+            if not feature:
+                continue
+
+            full_path = REFERENCES_DIR / image_path
+            with open(full_path, "rb") as file_handle:
+                reference_gray = image_bytes_to_gray(file_handle.read())
+            if reference_gray is None:
+                continue
+
+            keypoints, descriptors = sift.detectAndCompute(reference_gray, None)
+            if descriptors is None or not keypoints:
+                continue
+
+            cached.append(
+                {
+                    "imagePath": image_path,
+                    "feature": feature,
+                    "descriptors": descriptors,
+                    "keypointCount": len(keypoints),
+                }
+            )
+
+        SIFT_REFERENCE_CACHE = cached
+        return SIFT_REFERENCE_CACHE
+
+
 def match_reference_images(raw_bytes, limit=5):
     # old-school local computer vision: SIFT keypoints + Lowe ratio test
     uploaded_gray = image_bytes_to_gray(raw_bytes)
     if uploaded_gray is None:
         return []
 
-    sift = cv2.SIFT_create()
+    sift = create_sift_detector()
     uploaded_keypoints, uploaded_descriptors = sift.detectAndCompute(
         uploaded_gray,
         None,
@@ -305,30 +373,14 @@ def match_reference_images(raw_bytes, limit=5):
     if uploaded_descriptors is None or len(uploaded_keypoints) == 0:
         return []
 
-    manifest = load_reference_manifest()
-    feature_lookup = feature_by_image_path(manifest)
     matcher = cv2.BFMatcher(cv2.NORM_L2)
     matches = []
 
-    for image_path in list_reference_images():
-        feature = feature_lookup.get(image_path)
-        if not feature:
-            continue
-
-        full_path = REFERENCES_DIR / image_path
-        with open(full_path, "rb") as f:
-            reference_gray = image_bytes_to_gray(f.read())
-
-        if reference_gray is None:
-            continue
-
-        reference_keypoints, reference_descriptors = sift.detectAndCompute(
-            reference_gray,
-            None,
-        )
-
-        if reference_descriptors is None or len(reference_keypoints) == 0:
-            continue
+    for cached_reference in get_reference_feature_cache():
+        image_path = cached_reference["imagePath"]
+        feature = cached_reference["feature"]
+        reference_descriptors = cached_reference["descriptors"]
+        reference_keypoint_count = cached_reference["keypointCount"]
 
         raw_matches = matcher.knnMatch(
             reference_descriptors,
@@ -345,7 +397,7 @@ def match_reference_images(raw_bytes, limit=5):
             if best.distance < SIFT_MATCH_RATIO * second_best.distance:
                 good_matches.append(best)
 
-        reference_count = max(1, len(reference_keypoints))
+        reference_count = max(1, reference_keypoint_count)
         score = min(1, len(good_matches) / reference_count)
 
         matches.append(
@@ -355,7 +407,7 @@ def match_reference_images(raw_bytes, limit=5):
                 "image": image_path,
                 "score": round(score, 4),
                 "goodMatches": len(good_matches),
-                "referenceKeypoints": len(reference_keypoints),
+                "referenceKeypoints": reference_keypoint_count,
                 "uploadedKeypoints": len(uploaded_keypoints),
                 "sampleIds": REFERENCE_SAMPLE_IDS.get(feature.get("id"), []),
             }
@@ -566,7 +618,7 @@ async def analyze_poster(file:UploadFile = File(...)):
 
     reference_manifest = load_reference_manifest()
     personal_context = load_references()
-    visual_reference_parts = load_visual_reference_parts(reference_manifest)
+    visual_reference_parts = load_visual_reference_parts()
 
     #prompt the gemini tool
     instruction = (

@@ -51,6 +51,20 @@ After the backend deploys, set this environment variable before building the por
 NEXT_PUBLIC_POSTER_BLUEPRINT_API_URL=https://poster-blueprint-api.onrender.com/analyze
 ```
 
+For a fractional-CPU Render instance, keep OpenCV single-threaded and use the
+smaller cached SIFT working set (these are also the defaults):
+
+```bash
+SIFT_MAX_IMAGE_SIZE=640
+SIFT_MAX_FEATURES=650
+SIFT_CONTRAST_THRESHOLD=0.05
+WEB_CONCURRENCY=1
+```
+
+Reference SIFT descriptors and compressed Gemini visual references are built
+once per Render instance and reused for later uploads. The first analysis after
+a cold start will therefore be slower than subsequent requests.
+
 Useful backend checks:
 
 ```bash

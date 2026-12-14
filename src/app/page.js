@@ -29,18 +29,19 @@ const FILTER_PROJECT_INDICES = {
     29,
     23,
     11,
-    22,
-    0,
-    12,
-    24,
-    26,
-    5,
     30,
-    32,
+    22,
+    5,
+    0,
     1,
+    12,
+    26,
+    32,
+    24,
     2,
     3,
     8,
+    6,
   ],
   "creative-coding": [23, 32, 29, 30, 0, 2, 26, 3, 6, 7, 5],
   transitions: [30, 26],
@@ -371,6 +372,16 @@ const PROJECTS = [
     src: "/videos/doom-scroll-hollandblumer-angled-first.mp4",
     poster: "/optimized-posters/doom-scroll.jpg",
   },
+  {
+    id: "station-split-flap",
+    title: "Station Split-Flap",
+    type: "image",
+    src: "/optimized-posters/station-split-flap.png",
+    poster: "/optimized-posters/station-split-flap.png",
+    href: "/station-split-flap-4x5.html",
+    blurb:
+      "Station is a concept for helping data trainers find one another, share opportunities, and build stronger working relationships around the growing field of AI training. The idea grew from seeing how fragmented data-training work can feel: people often move between short-term contracts, discover gigs through scattered networks, and have limited ways to stay connected with peers doing similar work.\n\nThe project imagines a shared station where trainers can exchange trusted job leads, make warm introductions, and find new projects through their existing network. Instead of treating each gig as an isolated assignment, Station turns the community around the work into lasting infrastructure.\n\nThe goal is to make data-training work more sustainable by helping trainers spend less time searching alone, develop dependable professional connections, and move toward better opportunities together. The split-flap identity draws from transit boards and places of connection: the letters transform into cards carrying new leads, introductions, and possibilities arriving through the network.",
+  },
 ];
 
 const HOME_PROJECT_INDICES = PROJECTS.flatMap((project, index) =>
@@ -464,10 +475,11 @@ const inter = Inter({ subsets: ["latin"], weight: "800" });
 
 function AboutCard() {
   return (
-    <div className="mx-auto flex w-full max-w-[32rem] flex-col items-center text-center text-[#705208]">
-      <p className={`max-w-[30rem] text-lg leading-8 text-[rgba(112,82,8,0.88)] sm:text-[1.45rem] sm:leading-10 ${bricolage.className}`}>
+    <div className="mx-auto flex w-full max-w-[32rem] flex-col items-center text-center text-black">
+      <p className={`max-w-[30rem] text-lg leading-8 sm:text-[1.45rem] sm:leading-10 ${bricolage.className}`}>
         Holland Blumer is a Brooklyn-based creative technologist and computer
         scientist who builds design-driven, interactive digital experiences.
+        She is one of the two co-organizers of Creative Coding NYC.
         With a background in engineering, design, robotics, and full-stack
         development, she believes creativity will be needed more than ever in a
         world shaped by AI. She cares deeply about making creative expression on
@@ -539,8 +551,8 @@ export default function Home() {
   const [spiralIntroReady, setSpiralIntroReady] = useState(false);
   const [projectFilter, setProjectFilter] = useState("all");
   const [filterOpen, setFilterOpen] = useState(false);
-  const [gridEffectStrength, setGridEffectStrength] = useState(0.2);
-  const regularGridEffectStrengthRef = useRef(0.2);
+  const [gridEffectStrength, setGridEffectStrength] = useState(0.1);
+  const regularGridEffectStrengthRef = useRef(0.1);
   const [gridVideosPaused, setGridVideosPaused] = useState(false);
   const [glassButtonRects, setGlassButtonRects] = useState([]);
   const filterRef = useRef(null);
@@ -708,6 +720,20 @@ export default function Home() {
         cursor: !showPreloader ? OLIVE_CURSOR : "auto",
       }}
     >
+      <svg width="0" height="0" className="absolute" aria-hidden="true">
+        <defs>
+          <filter id="project-title-contour" x="-15%" y="-30%" width="130%" height="160%">
+            <feGaussianBlur in="SourceGraphic" stdDeviation="0.7" result="blur" />
+            <feColorMatrix in="blur" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 14 -6.5" result="goo" />
+            <feComposite in="SourceGraphic" in2="goo" operator="atop" />
+          </filter>
+          <filter id="project-title-contour-small" x="-15%" y="-30%" width="130%" height="160%">
+            <feGaussianBlur in="SourceGraphic" stdDeviation="0.22" result="blur" />
+            <feColorMatrix in="blur" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 10 -4.5" result="goo" />
+            <feComposite in="SourceGraphic" in2="goo" operator="atop" />
+          </filter>
+        </defs>
+      </svg>
       {assetsReady &&
         isSpiralMode &&
         (!showPreloader || showSpiralDuringPreloader) && (
@@ -835,7 +861,8 @@ export default function Home() {
                     setMenuOpen(false);
                     setShowAboutCard(true);
                   }}
-                  className={`text-inherit ${bricolage.className}`}
+                  className={`portfolio-contour-title portfolio-contour-title--small about-nav-button ${inter.className}`}
+                  style={{ fontFamily: inter.style.fontFamily }}
                 >
                   About
                 </button>
@@ -939,15 +966,6 @@ export default function Home() {
                   onComplete={() => setProjectRevealDone(true)}
                 />
               )}
-              <svg width="0" height="0" className="absolute" aria-hidden="true">
-                <defs>
-                  <filter id="project-title-contour" x="-15%" y="-30%" width="130%" height="160%">
-                    <feGaussianBlur in="SourceGraphic" stdDeviation="0.55" result="blur" />
-                    <feColorMatrix in="blur" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 12 -5.5" result="goo" />
-                    <feComposite in="SourceGraphic" in2="goo" operator="atop" />
-                  </filter>
-                </defs>
-              </svg>
               <div className="project-page-reveal__content">
               <header className="sticky top-0 z-10 border-b border-black/10 bg-[rgba(250,249,246,0.9)] backdrop-blur-xl">
                 <div className="mx-auto flex h-16 w-full max-w-[1240px] items-center justify-between px-5 sm:h-20 sm:px-8">
@@ -967,7 +985,7 @@ export default function Home() {
 
               <div className="mx-auto w-full max-w-[1240px] px-5 pb-20 pt-9 sm:px-8 sm:pb-28 sm:pt-12">
                 <div className="mb-7 grid gap-6 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
-                  <h1 className={`max-w-4xl text-[clamp(2.25rem,5vw,4.75rem)] font-semibold leading-[0.96] tracking-[-0.055em]`}>
+                  <h1 className={`portfolio-contour-title max-w-4xl text-[clamp(2.15rem,4.5vw,4.25rem)] leading-[0.98] ${inter.className}`}>
                     {gridProject.title}
                   </h1>
                   <p className={`text-xs uppercase tracking-[0.14em] text-black/45`}>
@@ -1112,7 +1130,7 @@ export default function Home() {
               <div className="flex h-[92dvh] w-full max-w-[1100px] flex-col overflow-hidden rounded-[1.4rem] bg-[#faf9f6] text-[#191919] shadow-2xl sm:h-[88dvh] sm:rounded-[1.8rem]">
                 <header className="flex shrink-0 items-start justify-between gap-5 border-b border-black/10 px-5 py-4 sm:px-7 sm:py-5">
                   <div>
-                    <h2 id="uv-sense-title" className={`text-2xl font-semibold tracking-[-0.04em] sm:text-3xl ${bricolage.className}`}>
+                    <h2 id="uv-sense-title" className={`portfolio-contour-title portfolio-contour-title--small text-2xl leading-tight sm:text-3xl ${inter.className}`}>
                       UV Sense
                     </h2>
                     <p className="mt-1 max-w-2xl text-sm leading-5 text-black/55">
@@ -1225,7 +1243,7 @@ export default function Home() {
                     </div>
                     <div className="min-w-0 flex-1 text-center">
                       <p
-                        className={`truncate px-1 text-center text-sm uppercase tracking-[0.1em] text-[#f3efe7] sm:text-[15px] ${bricolage.className}`}
+                        className={`portfolio-contour-title portfolio-contour-title--small truncate px-1 text-center text-sm uppercase text-[#f3efe7] sm:text-[15px] ${inter.className}`}
                       >
                         {activeProject.title}
                       </p>
@@ -1356,7 +1374,7 @@ export default function Home() {
                           </div>
                           <div className="px-4 py-3">
                             <p
-                              className={`text-sm uppercase tracking-[0.12em] text-[#705208] ${bricolage.className}`}
+                              className={`portfolio-contour-title portfolio-contour-title--small text-sm uppercase text-[#705208] ${inter.className}`}
                             >
                               {project.title}
                             </p>
@@ -1408,7 +1426,7 @@ export default function Home() {
         }`}
       >
         <Preloader
-          sceneSrc="/loader-scenes/slinky-grid.html?v=satellite-tile-width-2&look=sheen"
+          sceneSrc="/loader-scenes/slinky-grid.html?v=skip-loader-1&look=sheen&skipLoader=1"
           canExit={assetsReady}
           onExitStart={() => {
             setPreloaderExiting(true);

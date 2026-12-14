@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Poster Blueprint animated preview</title>
+<style>
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #11151b; }
+  canvas { display: block; width: 100%; height: 100%; }
+</style>
+</head>
+<body>
+<canvas width="800" height="1000" role="img" aria-label="Poster Blueprint artwork with a moving identifier crosshair"></canvas>
+<script>
+  window.GRID_ANIMATION_DURATION = 7200;
+  const canvas = document.querySelector('canvas');
+  const ctx = canvas.getContext('2d');
+  const artwork = new Image();
+  let frame = null;
+  let startedAt = performance.now();
+
+  function containImage(image) {
+    const scale = Math.min(canvas.width / image.naturalWidth, canvas.height / image.naturalHeight) * 0.92;
+    const width = image.naturalWidth * scale;
+    const height = image.naturalHeight * scale;
+    const x = (canvas.width - width) / 2;
+    const y = (canvas.height - height) / 2;
+    ctx.drawImage(image, x, y, width, height);
+    return { x, y, width, height };
+  }
+
+  function render(time) {
+    ctx.fillStyle = '#11151b';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.save();
+    ctx.strokeStyle = 'rgba(116, 178, 196, 0.16)';
+    ctx.lineWidth = 1;
+    for (let gridX = 12; gridX < canvas.width; gridX += 24) {
+      ctx.beginPath(); ctx.moveTo(gridX, 0); ctx.lineTo(gridX, canvas.height); ctx.stroke();
+    }
+    for (let gridY = 12; gridY < canvas.height; gridY += 24) {
+      ctx.beginPath(); ctx.moveTo(0, gridY); ctx.lineTo(canvas.width, gridY); ctx.stroke();
+    }
+    ctx.restore();
+    const imageRect = artwork.complete && artwork.naturalWidth
+      ? containImage(artwork)
+      : { x: 0, y: 0, width: canvas.width, height: canvas.height };
+
+    ctx.fillStyle = 'rgba(13, 18, 25, 0.13)';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    const phase = (time % window.GRID_ANIMATION_DURATION) / window.GRID_ANIMATION_DURATION;
+    const identifiers = [[0.62, 0.18], [0.33, 0.72], [0.62, 0.18]];
+    const segment = Math.min(1, Math.floor(phase * 2));
+    const raw = phase * 2 - segment;
+    const hold = raw < 0.18 ? 0 : raw > 0.82 ? 1 : (raw - 0.18) / 0.64;
+    const eased = hold * hold * (3 - 2 * hold);
+    const from = identifiers[segment];
+    const to = identifiers[segment + 1];
+    const x = imageRect.x + imageRect.width * (from[0] + (to[0] - from[0]) * eased);
+    const y = imageRect.y + imageRect.height * (from[1] + (to[1] - from[1]) * eased);
+    const ringRadius = 28;
+    const lineGap = 34;
+    const cyan = 'rgba(116, 178, 196, 0.94)';
+
+    ctx.save();
+    ctx.strokeStyle = 'rgba(116, 178, 196, 0.78)';
+    ctx.lineWidth = 1.5;
+    for (const [pointX, pointY] of identifiers.slice(0, 2)) {
+      const markerX = imageRect.x + imageRect.width * pointX;
+      const markerY = imageRect.y + imageRect.height * pointY;
+      const calloutY = Math.min(canvas.height - 28, markerY + imageRect.height * 0.18);
+      const elbowX = canvas.width - 34;
+      ctx.beginPath();
+      ctx.moveTo(markerX, markerY);
+      ctx.lineTo(elbowX, calloutY);
+      ctx.lineTo(canvas.width + 42, calloutY);
+      ctx.stroke();
+    }
+    for (const [pointX, pointY] of identifiers.slice(0, 2)) {
+      ctx.beginPath();
+      ctx.arc(imageRect.x + imageRect.width * pointX, imageRect.y + imageRect.height * pointY, 9, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(247, 248, 248, 0.92)';
+      ctx.shadowColor = 'rgba(233, 238, 244, 0.34)';
+      ctx.shadowBlur = 10;
+      ctx.fill();
+    }
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = 'rgba(116, 178, 196, 0.72)';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(x - lineGap, y); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x + lineGap, y); ctx.lineTo(canvas.width, y); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, y - lineGap); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x, y + lineGap); ctx.lineTo(x, canvas.height); ctx.stroke();
+
+    ctx.shadowColor = 'rgba(116, 178, 196, 0.42)';
+    ctx.shadowBlur = 16;
+    ctx.strokeStyle = cyan;
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(x, y, ringRadius, 0, Math.PI * 2); ctx.stroke();
+    ctx.shadowBlur = 0;
+    ctx.restore();
+  }
+
+  function tick(now) {
+    render(now - startedAt);
+    frame = requestAnimationFrame(tick);
+  }
+  function start() {
+    if (frame !== null) return;
+    startedAt = performance.now();
+    frame = requestAnimationFrame(tick);
+  }
+  function pause() {
+    if (frame !== null) cancelAnimationFrame(frame);
+    frame = null;
+  }
+
+  artwork.addEventListener('load', () => render(0), { once: true });
+  artwork.src = '/poster-blueprint/weswilson-svg.svg';
+  start();
+</script>
+</body>
+</html>

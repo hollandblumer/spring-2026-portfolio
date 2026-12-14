@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wavy Video Gallery</title>
+<style>
+  @font-face{font-family:Bague;font-style:normal;font-weight:300;font-display:swap;src:url('/fonts/bague-regular.woff') format('woff')}
+  :root{color-scheme:light;--ink:#171716;--muted:#6f706b;--line:rgba(23,23,22,.2)}
+  *{box-sizing:border-box}html,body{height:100%;margin:0;overflow:hidden}
+  body{background:#1b1c1c;color:var(--ink);font-family:Bague,Arial,Helvetica,sans-serif;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+  body::after{content:"";position:fixed;top:-10rem;left:-10rem;width:calc(100vw + 20rem);height:calc(100vh + 20rem);background-image:image-set(url("https://i.imgur.com/N0STPcn.png") type("image/png"));opacity:.4;z-index:1000;pointer-events:none;animation:noise 1s steps(2) infinite}
+  @keyframes noise{0%{transform:translate3d(0,9rem,0)}50%{transform:translate3d(-9rem,-4rem,0)}100%{transform:translate3d(-7rem,0,0)}}
+  button,input{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible{outline:2px solid #eae8e3;outline-offset:4px}
+  #stage{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+  #stage.dragging{cursor:grabbing}#stage.ready{cursor:grab}
+  #fallback{display:none;position:absolute;inset:20%;place-items:center;text-align:center;font-size:14px;line-height:1.7;color:#eceae4}
+  .top{position:fixed;z-index:10;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:flex-start;padding:32px 35px;pointer-events:none}
+  .name{font-weight:700;line-height:1;letter-spacing:-.045em;font-size:clamp(21px,2.6vw,37px)}
+  .tag{margin-top:12px;color:#aaa;letter-spacing:.09em;font-size:10px;text-transform:uppercase}
+  .topright{text-align:right;color:#aaa;letter-spacing:.14em;line-height:1.65;font-size:10px;text-transform:uppercase}
+  .topright strong{display:block;color:#e5e2dc;font-weight:500}
+  .bottom{position:fixed;left:0;right:0;bottom:0;padding:25px 35px 30px;z-index:12;display:flex;align-items:end;justify-content:space-between;gap:20px;pointer-events:none}
+  .bottom > *{pointer-events:auto}
+  .leftactions,.rightactions{display:flex;align-items:center;gap:10px}
+  .btn{border:1px solid rgba(255,255,255,.4);color:#f1eee8;background:rgba(10,10,10,.86);font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;min-height:39px;padding:0 17px;border-radius:0;transition:background .2s,border-color .2s}
+  .btn:hover{background:#eee;color:#111;border-color:#eee}.btn.primary{background:#e6e4dc;color:#080808;border-color:#e6e4dc}.btn.primary:hover{background:white}
+  .hint{font-size:10px;color:#989590;letter-spacing:.13em;text-transform:uppercase;line-height:1.8;text-align:center}
+  .count{font-family:Georgia,serif;font-style:italic;font-size:22px;white-space:nowrap}.count span{color:#777;font-size:15px}
+  #settings{position:fixed;z-index:20;right:34px;bottom:83px;width:min(325px,calc(100vw - 35px));padding:24px 23px 22px;background:#101010;border:1px solid #454545;box-shadow:0 18px 60px #000a;display:none}
+  #settings.open{display:block}#settings h2{font-size:12px;letter-spacing:.17em;text-transform:uppercase;font-weight:600;margin:0 0 22px}
+  .setting{margin:18px 0}.settinghead{display:flex;justify-content:space-between;color:#c8c6c0;letter-spacing:.09em;font-size:10px;text-transform:uppercase;margin:0 0 10px}
+  .settinghead output{font-variant-numeric:tabular-nums;color:#8d8a86}
+  input[type=range]{appearance:none;width:100%;height:1px;background:#666;display:block;cursor:pointer;border-radius:0}
+  input[type=range]::-webkit-slider-thumb{appearance:none;border:0;width:11px;height:11px;border-radius:50%;background:#e8e7e2}
+  input[type=range]::-moz-range-thumb{border:0;width:11px;height:11px;border-radius:50%;background:#e8e7e2}
+  .settingfoot{display:flex;gap:15px;align-items:center;justify-content:space-between;margin-top:25px}
+  .smallbutton{border:0;border-bottom:1px solid #888;background:transparent;color:#ddd;letter-spacing:.1em;padding:3px 0;text-transform:uppercase;font-size:10px}
+  .dropmark{position:fixed;inset:16px;z-index:50;border:1px dashed #e4e1dc;background:#000c;display:none;place-items:center;text-transform:uppercase;letter-spacing:.23em;font-size:18px;pointer-events:none}.dropmark.visible{display:grid}
+  #lightbox{position:fixed;inset:0;background:rgba(5,5,5,.97);z-index:40;display:none;grid-template-columns: minmax(0,1fr);place-items:center;padding:66px 45px 80px}
+  #lightbox.open{display:grid}#lightbox img{display:block;max-width:min(80vw,1050px);max-height:76vh;width:auto;height:auto;object-fit:contain;box-shadow:0 30px 80px #000}
+  #lightbox .close{position:absolute;right:30px;top:26px;border:none;background:none;color:white;font-size:28px;font-weight:200;padding:8px 14px}
+  #lightbox .prev,#lightbox .next{position:absolute;top:50%;transform:translateY(-50%);border:1px solid #555;background:#111;color:#eee;font-size:25px;width:41px;height:47px}
+  #lightbox .prev{left:30px}#lightbox .next{right:30px}
+  .lightboxfooter{position:absolute;bottom:35px;width:100%;text-align:center;color:#b8b5b0;letter-spacing:.14em;font-size:11px;text-transform:uppercase}
+  .micro{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);font-size:11px;letter-spacing:.15em;color:#eceae4;text-transform:uppercase;z-index:4;pointer-events:none}
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+  @media(max-width:650px){.top{padding:24px 19px}.topright{font-size:8px}.topright span{display:none}.bottom{padding:18px 19px 24px;flex-wrap:wrap}.bottom .hint{display:none}.btn{font-size:9px;padding:0 12px}.leftactions,.rightactions{gap:6px}#settings{right:16px;bottom:77px}#lightbox{padding:60px 20px 85px}#lightbox img{max-width:88vw;max-height:74vh}#lightbox .prev{left:4px}#lightbox .next{right:4px}}
+  .top,.bottom{display:none!important}
+  .gallery-nav{position:fixed;z-index:30;top:0;left:0;width:100%;padding:22px 28px;display:flex;align-items:center;justify-content:space-between;pointer-events:none;color:#f1efe8;font-size:12px;font-weight:300;letter-spacing:.055em;text-transform:uppercase}
+  .gallery-nav button{pointer-events:auto;border:0;background:transparent;padding:8px 0;color:inherit;text-transform:uppercase;letter-spacing:inherit}
+  .gallery-nav button::after{content:'';display:block;width:100%;height:1px;background:currentColor;transform:scaleX(0);transform-origin:right;transition:transform .3s ease}
+  .gallery-nav button:hover::after,.gallery-nav button[aria-expanded=true]::after{transform:scaleX(1);transform-origin:left}
+  .menu-panel{position:fixed;z-index:29;top:0;left:0;width:min(390px,100vw);height:100%;padding:82px 28px 32px;background:rgba(255,255,255,.91);backdrop-filter:blur(18px);transform:translateX(-102%);transition:transform .55s cubic-bezier(.76,0,.24,1);overflow:auto}
+  .menu-panel.open{transform:translateX(0)}
+  .menu-panel button{display:flex;width:100%;justify-content:space-between;border:0;border-bottom:1px solid rgba(20,22,20,.16);background:transparent;padding:15px 0;color:#1f211f;font-family:Bague,sans-serif;font-size:15px;font-weight:300;text-align:left}
+  .menu-panel button span{opacity:.48;font-size:11px}
+  .menu-control{margin:0 0 22px;padding:0 0 20px;border-bottom:1px solid rgba(20,22,20,.2)}
+  .menu-control label{display:flex;justify-content:space-between;margin-bottom:13px;color:#1f211f;font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+  .menu-control input{background:rgba(20,22,20,.35)}
+  .project-caption{position:fixed;z-index:25;left:50%;bottom:20px;width:min(520px,calc(100vw - 48px));transform:translateX(-50%);color:#f1efe8;text-align:center;pointer-events:none}
+  .project-caption h2{margin:0 0 5px;font-size:14px;font-weight:300;letter-spacing:.045em;text-transform:uppercase}
+  .project-caption p{margin:0 auto;max-width:440px;font-size:11px;font-weight:300;line-height:1.35;letter-spacing:.025em}
+  @media(max-width:650px){.gallery-nav{padding:17px 18px;font-size:10px}.gallery-nav>span:last-child{display:none}.menu-panel{padding:68px 18px 25px}.project-caption{bottom:14px}.project-caption p{font-size:10px}}
+  @media(prefers-reduced-motion:reduce){.btn{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="stage" aria-label="Interactive 3D gallery of wavy, floating photographs"></canvas>
+<div id="fallback">WebGL2 isn't available in this browser.<br>Please try a recent version of Chrome, Safari, or Firefox.</div>
+<div class="micro" id="loading">CREATING THE WAVE</div>
+<nav class="gallery-nav" aria-label="Portfolio navigation"><button id="menuToggle" type="button" aria-expanded="false" aria-controls="projectMenu">Menu</button><span>Selected work / 2026</span></nav>
+<aside class="menu-panel" id="projectMenu" aria-label="Project menu"><div class="menu-control"><label for="menuTwist">Edge twist <output id="menuTwistValue">85%</output></label><input id="menuTwist" type="range" min="0" max="150" value="85"></div></aside>
+<section class="project-caption" aria-live="polite"><h2 id="activeTitle"></h2><p id="activeDescription"></p></section>
+<header class="top">
+ <div><div class="tag">Photos in motion / an interactive study</div></div>
+ <div class="topright"><strong>01 / THE WAVY GALLERY</strong><span>CURVED IMAGES IN THREE-DIMENSIONAL SPACE</span></div>
+</header>
+<footer class="bottom">
+ <div class="leftactions"><button class="btn primary" id="upload">+ ADD YOUR PHOTOS</button><button class="btn" id="demo">DEMO IMAGES</button></div>
+ <div class="hint">SCROLL TO MOVE &nbsp;·&nbsp; DRAG TO DRIFT &nbsp;·&nbsp; CLICK A PHOTO TO VIEW</div>
+ <div class="rightactions"><div class="count" id="count">01 <span>/ 07</span></div><button class="btn" id="tweak">ADJUST WAVE ↗</button></div>
+</footer>
+<input type="file" id="photos" accept="image/*" multiple class="sr-only" aria-label="Choose photos to add">
+<aside id="settings" role="region" aria-label="Wave controls">
+ <h2>Shape the photographs</h2>
+ <div class="setting"><div class="settinghead"><label for="wave">Waviness</label><output id="waveOut">0%</output></div><input type="range" id="wave" min="0" max="100" value="0"></div>
+ <div class="setting"><div class="settinghead"><label for="depth">3D depth</label><output id="depthOut">0%</output></div><input type="range" id="depth" min="0" max="100" value="0"></div>
+ <div class="setting"><div class="settinghead"><label for="twist">Edge twist</label><output id="twistOut">85%</output></div><input type="range" id="twist" min="0" max="150" value="85"></div>
+ <div class="setting"><div class="settinghead"><label for="wind">Wind movement</label><output id="windOut">38%</output></div><input type="range" id="wind" min="0" max="100" value="38"></div>
+ <div class="setting"><div class="settinghead"><label for="gap">Spacing</label><output id="gapOut">26%</output></div><input type="range" id="gap" min="0" max="100" value="26"></div>
+ <div class="settingfoot"><button id="reset" class="smallbutton">Reset shape</button><button id="hideSettings" class="smallbutton">Done</button></div>
+</aside>
+<div class="dropmark" id="dropmark">DROP PHOTOS TO MAKE THEM WAVE</div>
+<div id="lightbox" aria-hidden="true" role="dialog" aria-label="Photo detail">
+ <button class="close" id="close" aria-label="Close photo">×</button>
+ <button class="prev" id="prev" aria-label="Previous photo">‹</button>
+ <img id="large" alt="Selected photograph">
+ <button class="next" id="next" aria-label="Next photo">›</button>
+ <div class="lightboxfooter" id="photoLabel"></div>
+</div>
+<script>
+(() => {
+'use strict';
+const canvas=document.querySelector('#stage');
+const gl=canvas.getContext('webgl2',{alpha:false,antialias:true,premultipliedAlpha:false,powerPreference:'high-performance'});
+if(!gl){document.querySelector('#fallback').style.display='grid';document.querySelector('#loading').style.display='none';return}
+const $=s=>document.querySelector(s);
+const defaults={wave:0,depth:0,twist:85,wind:38,gap:26};
+const knobs={...defaults};
+for(const id of Object.keys(defaults)){
+ const input=$('#'+id);input.addEventListener('input',()=>{knobs[id]=Number(input.value);$('#'+id+'Out').textContent=input.value+'%'});
+}
+$('#reset').addEventListener('click',()=>{for(const [id,val] of Object.entries(defaults)){knobs[id]=val;$('#'+id).value=val;$('#'+id+'Out').textContent=val+'%'}});
+$('#tweak').addEventListener('click',()=>{$('#settings').classList.toggle('open')});
+$('#hideSettings').addEventListener('click',()=>{$('#settings').classList.remove('open')});
+$('#upload').onclick=()=>$('#photos').click();
+
+const vert=`#version 300 es
+precision highp float;
+layout(location=0) in vec2 aUV;
+uniform mat4 uProjection;
+uniform float uIndex,uScroll,uTime,uVelocity,uAspect,uWave,uDepth,uTwist,uWind,uGap,uPointerX,uPointerY,uBulge;
+uniform float uPanelWidth,uPanelHeight;
+out vec2 vUv;
+out vec3 vWorld;
+out float vFront;
+void main(){
+  float stride=uPanelWidth+uGap;
+  float x=(uIndex*stride-uScroll)+(aUV.x-.5)*uPanelWidth;
+  float y=(aUV.y-.5)*uPanelHeight;
+  float q=x / max(5.,uAspect*4.0);
+  // Shared continuous S-curve. Cards pass through it instead of each moving as its own wave.
+  float envelope=exp(-q*q*.21);
+  float sCurve=sin(q*2.22)*envelope;
+  float z=uDepth*1.45*sCurve;
+  // A restrained paper-like base shape: broad center lift, slow horizontal
+  // drift, and a small cross-width bow inspired by the supplied reference.
+  float paperDome=.34*exp(-pow(x/5.2,2.));
+  float paperBow=(aUV.y-.5)*.22*sin(x*.34);
+  y+=.09*sin(x*.23+.4);
+  z+=paperDome+paperBow+.08*(cos(x*.25)-1.);
+  // Roll/bank the image surface like a wide ribbon.
+  float slope=2.22*cos(q*2.22)*envelope - .42*q*sCurve;
+  float bank=(uWave*.30)*slope;
+  // Wind gently bends the images even when the visitor is not scrolling.
+  float wind=sin(x*.88+uTime*.52)*uWind;
+  y += uWave*.15*sin(x*.58+.22) + uWind*.16*sin(x*.53+uTime*.37);
+  z += uWave*.32*sin(x*.78+uTime*.12)*sin(aUV.x*3.14159);
+  z += uWind*.24*sin(x*.62+uTime*.53+y*.6)*sin(aUV.x*3.14159);
+  // Twist at edges of the window, activated by movement.
+  float edge=smoothstep(.12,1.05,abs(q));
+  float scrunch=edge*uTwist*.34;
+  x-=sign(x)*scrunch;
+  float roll=bank+sign(x)*edge*uTwist*1.48;
+  float yy=y*cos(roll);
+  float zz=y*sin(roll);
+  y=yy;
+  z+=zz;
+  // Curl card edges, especially during drag/scroll.
+  float curl=(aUV.x-.5);
+  z+=uWave*.34*curl*curl*cos(x*.7+uTime*.23);
+  x+=uWave*.075*sin((aUV.y-.5)*4.+x*.61+uTime*.23);
+  z += uVelocity*(.30 + .30*smoothstep(-.4,.95,-q)) * (1. - smoothstep(-1.,.65,q));
+  y += uVelocity*.20*(1. - smoothstep(-.6,.7,q));
+  // The mouse lifts a localized dome in the image mesh.
+  float dx=(x-uPointerX)/1.15;
+  float dy=(y-uPointerY)/1.25;
+  float dome=exp(-2.0*(dx*dx+dy*dy));
+  dome*=smoothstep(0.,.17,aUV.x)*smoothstep(0.,.17,1.-aUV.x)*smoothstep(0.,.17,aUV.y)*smoothstep(0.,.17,1.-aUV.y);
+  z+=dome*uBulge*.72;
+  vUv=aUV;
+  vWorld=vec3(x,y,z);
+  vFront=z;
+  gl_Position=uProjection*vec4(x,y,z-9.2,1.0);
+}`;
+const frag=`#version 300 es
+precision highp float;
+in vec2 vUv;
+in vec3 vWorld;
+in float vFront;
+uniform sampler2D uTexture;
+uniform float uImageAspect,uPanelAspect;
+out vec4 outColor;
+void main(){
+ vec2 uv=vUv;
+ // Cover, not contain: every uploaded photo fills its panel, regardless of dimensions.
+ if(uImageAspect>uPanelAspect) uv.x=(uv.x-.5)*(uPanelAspect/uImageAspect)+.5;
+ else uv.y=(uv.y-.5)*(uImageAspect/uPanelAspect)+.5;
+ vec3 image=texture(uTexture,uv).rgb;
+ vec3 N=normalize(cross(dFdx(vWorld),dFdy(vWorld)));
+ if(!gl_FrontFacing)N=-N;
+ vec3 L=normalize(vec3(-.3,.55,1.4));
+ float diffuse=max(dot(N,L),0.);
+ float shade=.81+.18*diffuse;
+ // Very soft, matte shading. Avoid a distracting glossy/bright stripe.
+ shade-=.06*(1. - smoothstep(-3.7,-1.8,vFront));
+ image*=clamp(shade,.68,1.04);
+ outColor=vec4(image,1.0);
+}`;
+function compile(type,source){const sh=gl.createShader(type);gl.shaderSource(sh,source);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS)){const msg=gl.getShaderInfoLog(sh);console.error(msg);throw new Error(msg)}return sh}
+const program=gl.createProgram();gl.attachShader(program,compile(gl.VERTEX_SHADER,vert));gl.attachShader(program,compile(gl.FRAGMENT_SHADER,frag));gl.linkProgram(program);
+if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(program));
+gl.useProgram(program);
+const uniforms={};for(const n of ['uProjection','uIndex','uScroll','uTime','uVelocity','uAspect','uWave','uDepth','uTwist','uWind','uGap','uPointerX','uPointerY','uBulge','uPanelWidth','uPanelHeight','uTexture','uImageAspect','uPanelAspect'])uniforms[n]=gl.getUniformLocation(program,n);
+const set1=(name,v)=>gl.uniform1f(uniforms[name],v);
+const meshX=48,meshY=36,vertices=[],indices=[];
+for(let y=0;y<=meshY;y++)for(let x=0;x<=meshX;x++)vertices.push(x/meshX,y/meshY);
+for(let y=0;y<meshY;y++)for(let x=0;x<meshX;x++){
+ const a=y*(meshX+1)+x,b=a+1,c=a+(meshX+1),d=c+1;
+ indices.push(a,b,c,b,d,c);
+}
+const vao=gl.createVertexArray();gl.bindVertexArray(vao);
+const vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.STATIC_DRAW);
+gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+const ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(indices),gl.STATIC_DRAW);
+const indexCount=indices.length;
+gl.disable(gl.CULL_FACE);gl.disable(gl.BLEND);gl.clearColor(.106,.11,.11,1);
+let W=0,H=0,dpr=1,aspect=1,displayWidth=4.22,displayHeight=5.70;
+let scroll=0,targetScroll=0,lastScroll=0,velocity=0,t=0;
+let dragging=false,downX=0,downY=0,lastX=0,dragged=false;
+let pointerX=1000,pointerY=1000,bulge=0,pointerInside=false;
+const photoItems=[];
+function poster(text,sub,bg,fg,which){
+ const c=document.createElement('canvas');c.width=800;c.height=1040;const ctx=c.getContext('2d');
+ ctx.fillStyle=bg;ctx.fillRect(0,0,800,1040);
+ // Designed-in-place editorial posters, only used until personal photos are uploaded.
+ if(which===0){
+   ctx.fillStyle='#4b181b';for(let j=0;j<15;j++){ctx.beginPath();ctx.ellipse(410,540,90+j*15,190+j*15,j*.2,0,Math.PI*2);ctx.lineWidth=2;ctx.strokeStyle=j%2?'#e5beb0':'#6b2834';ctx.stroke()}
+ }else if(which===1){
+   ctx.fillStyle='#124437';ctx.fillRect(50,240,700,550);for(let j=0;j<12;j++){ctx.strokeStyle=j%2?'#f3dac9':'#081a13';ctx.lineWidth=28;ctx.beginPath();ctx.arc(400,500,35+j*27,-Math.PI*.8,Math.PI*.8);ctx.stroke()}
+ }else if(which===2){
+   ctx.fillStyle='#111';ctx.fillRect(85,100,630,800);ctx.fillStyle='#e33829';ctx.font='bold 650px Georgia';ctx.fillText('S',180,710);
+ }else if(which===3){
+   ctx.fillStyle='#1a2635';for(let j=0;j<21;j++){ctx.save();ctx.translate(400,485);ctx.rotate(j*.22);ctx.fillRect(-20,-290,40,510);ctx.restore()}
+ }else if(which===4){
+   ctx.fillStyle='#091e29';ctx.fillRect(90,160,620,720);for(let j=0;j<13;j++){ctx.strokeStyle=j%2?'#bad9d3':'#e25034';ctx.lineWidth=14;ctx.beginPath();for(let k=0;k<30;k++){const x=120+k*19,y=400+j*16+Math.sin(k*.35+j*.3)*65;k?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.stroke()}
+ }else if(which===5){
+   ctx.fillStyle='#651b25';ctx.beginPath();ctx.arc(400,510,295,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#f7d7bd';ctx.lineWidth=24;for(let j=0;j<9;j++){ctx.beginPath();ctx.ellipse(400,510,35+j*27,90+j*24,j*.12,0,Math.PI*2);ctx.stroke()}
+ }else{
+   ctx.fillStyle='#dbd0bf';for(let j=0;j<21;j++){ctx.save();ctx.translate(400,500);ctx.rotate(j*Math.PI/10);ctx.fillRect(-14,-340,28,680);ctx.restore()}
+ }
+ ctx.fillStyle=fg;ctx.font='bold 102px Arial';ctx.letterSpacing='-5px';ctx.fillText(text,51,920);
+ ctx.font='18px Arial';ctx.letterSpacing='2px';ctx.fillText(sub.toUpperCase(),53,961);
+ ctx.fillRect(53,988,694,2);
+ return c;
+}
+const demoSpec=[['FORM','01 / STUDY','#ead6c7','#301218'],['MOTION','02 / EXPERIMENT','#c6d5bd','#173b2b'],['SHAPE','03 / CREATIVE CODE','#e14a37','#f8d6ac'],['SPACE','04 / SKETCH','#cfced9','#263446'],['FIELD','05 / SHADER','#ead9ba','#1f3644'],['FOLD','06 / TYPOGRAPHY','#f0dcc7','#651b25'],['FLOW','07 / PROCESS','#243a35','#ead6bb']];
+function textureFromSource(src){
+ const tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+ return tex;
+}
+function addImage(src,label,url,dispose){
+ if(!src.width||!src.height)return;
+ photoItems.push({tex:textureFromSource(src),aspect:src.width/src.height,label,url:url||src.toDataURL('image/jpeg',.9),dispose});
+}
+function addVideo(src,label,index){
+ const spec=demoSpec[index%demoSpec.length],fallback=poster(label,spec[1],spec[2],spec[3],index%demoSpec.length);
+ const tex=textureFromSource(fallback),video=document.createElement('video');
+ video.src=src;video.muted=true;video.loop=true;video.playsInline=true;video.preload='metadata';
+ const item={tex,aspect:.74,label,url:fallback.toDataURL('image/jpeg',.88),video,lastUpload:0};
+ video.addEventListener('loadedmetadata',()=>{item.aspect=video.videoWidth/video.videoHeight;video.play().catch(()=>{})});
+ video.load();photoItems.push(item);
+}
+function addRemoteImage(src,label,index){
+ const spec=demoSpec[index%demoSpec.length],fallback=poster(label,spec[1],spec[2],spec[3],index%demoSpec.length);
+ const item={tex:textureFromSource(fallback),aspect:.74,label,url:src};
+ const image=new Image();image.crossOrigin='anonymous';
+ image.addEventListener('load',()=>{if(!image.naturalWidth||!image.naturalHeight)return;gl.deleteTexture(item.tex);item.tex=textureFromSource(image);item.aspect=image.naturalWidth/image.naturalHeight});
+ image.src=src;photoItems.push(item);
+}
+function cleanImages(){for(const p of photoItems){p.video?.pause();gl.deleteTexture(p.tex);if(p.dispose)URL.revokeObjectURL(p.url)}photoItems.length=0}
+const videoSpec=[
+ ['/videos/springcompilation.mp4','Spiral Experiment','An evolving motion study built from looping form, repetition, and controlled visual tension.'],
+ ['/videos/typeexperiments.mp4','Type Experiments','A collection of typographic systems testing stretch, rhythm, scale, and movement.'],
+ ['/videos/count.mp4','Countdown','Three.js number forms assemble from vertical ribbons, snap into place, and dissolve again.'],
+ ['/videos/ccnyc-twist.mp4','CCNYC Twist','A spatial identity experiment created for the Creative Coding NYC community.'],
+ ['/videos/katiegrover.mp4','Canvas Particles','A responsive particle field exploring gesture, density, and movement through the browser canvas.'],
+ ['/videos/seasons.mp4','American Seasons','A full-frame motion piece moving through seasonal imagery and changing visual atmospheres.'],
+ ['/videos/Card Layout.mp4','Card Layout','An interface study focused on modular composition, pacing, and animated hierarchy.'],
+ ['/videos/Ribbon Fold.mp4','Ribbon Fold','A folded digital surface that turns typography and imagery into a continuous dimensional object.'],
+ ['/videos/ccnyc-showcase-4x5.mp4','Common Art Week Poster','A motion poster developed for Common Art Week and Creative Coding NYC.'],
+ ['/videos/slinkygrid.mp4','Slinky Grid','A WebGL project grid that bends, stretches, and reveals work through an elastic transition.']
+];
+const unsplashSpec=[
+ ['/unsplash/wavy-01.jpg','Unsplash Study 01','Selected photography for the wavy gallery sample.','photo'],
+ ['/unsplash/wavy-02.jpg','Unsplash Study 02','Selected photography for the wavy gallery sample.','photo'],
+ ['/unsplash/wavy-03.jpg','Unsplash Study 03','Selected photography for the wavy gallery sample.','photo'],
+ ['/unsplash/wavy-04.jpg','Unsplash Study 04','Selected photography for the wavy gallery sample.','photo'],
+ ['/unsplash/wavy-puffin.jpg','Puffin','A puffin portrait selected for the wavy gallery sample.','photo']
+];
+const gallerySpec=unsplashSpec;
+function demo(){cleanImages();gallerySpec.forEach(([src,label,,type],i)=>type==='photo'?addRemoteImage(src,label,i):addVideo(src,label,i));scroll=targetScroll=Math.floor((photoItems.length-1)/2)*(displayWidth+gaps());syncCount();}
+let activeCaption=-1;
+function syncCount(){const stride=displayWidth+gaps();const idx=photoItems.length?Math.min(photoItems.length-1,Math.max(0,Math.round(scroll/stride))):0;$('#count').innerHTML=String(idx+1).padStart(2,'0')+' <span>/ '+String(photoItems.length).padStart(2,'0')+'</span>';if(idx!==activeCaption){activeCaption=idx;$('#activeTitle').textContent=gallerySpec[idx]?.[1]||'';$('#activeDescription').textContent=gallerySpec[idx]?.[2]||'';}}
+const menuToggle=$('#menuToggle'),projectMenu=$('#projectMenu');
+const menuTwist=$('#menuTwist'),menuTwistValue=$('#menuTwistValue');
+menuTwist.addEventListener('input',()=>{knobs.twist=Number(menuTwist.value);menuTwistValue.textContent=menuTwist.value+'%';$('#twist').value=menuTwist.value;$('#twistOut').textContent=menuTwist.value+'%'});
+gallerySpec.forEach(([,label],index)=>{const button=document.createElement('button');button.type='button';button.innerHTML=`${label}<span>${String(index+1).padStart(2,'0')}</span>`;button.addEventListener('click',()=>{targetScroll=index*(displayWidth+gaps());projectMenu.classList.remove('open');menuToggle.setAttribute('aria-expanded','false')});projectMenu.append(button)});
+menuToggle.addEventListener('click',()=>{const open=projectMenu.classList.toggle('open');menuToggle.setAttribute('aria-expanded',String(open))});
+function gaps(){return .03 + (knobs.gap/100)*.42}
+function limitScroll(v){return Math.max(0,Math.min(Math.max(0,(photoItems.length-1)*(displayWidth+gaps())),v));}
+async function useFiles(fileList){
+ const files=Array.from(fileList).filter(f=>f.type.startsWith('image/'));if(!files.length)return;
+ $('#loading').style.display='block';$('#loading').textContent='PREPARING YOUR PHOTOS';
+ const results=await Promise.all(files.map(file=>new Promise(resolve=>{
+ const url=URL.createObjectURL(file);const img=new Image();img.onload=()=>resolve({img,url,label:file.name.replace(/\.[^.]+$/,'')});img.onerror=()=>{URL.revokeObjectURL(url);resolve(null)};img.src=url;
+ })));
+ cleanImages();for(const r of results){if(!r)continue;
+ // Resize very large originals so GPU texture limits and memory are predictable.
+ let source=r.img;
+ if(Math.max(source.width,source.height)>2200){const scale=2200/Math.max(source.width,source.height);const c=document.createElement('canvas');c.width=Math.round(source.width*scale);c.height=Math.round(source.height*scale);c.getContext('2d').drawImage(source,0,0,c.width,c.height);source=c}
+ addImage(source,r.label,r.url,true);
+ }
+ if(photoItems.length===0)demo();else scroll=targetScroll=Math.floor((photoItems.length-1)/2)*(displayWidth+gaps());syncCount();$('#loading').style.display='none';
+}
+$('#photos').addEventListener('change',async e=>{await useFiles(e.target.files);e.target.value=''});
+$('#demo').addEventListener('click',demo);
+let dragDepth=0;
+window.addEventListener('dragenter',e=>{if(e.dataTransfer?.types.includes('Files')){dragDepth++;$('#dropmark').classList.add('visible')}});
+window.addEventListener('dragover',e=>e.preventDefault());
+window.addEventListener('dragleave',()=>{dragDepth--;if(dragDepth<=0){dragDepth=0;$('#dropmark').classList.remove('visible')}});
+window.addEventListener('drop',async e=>{e.preventDefault();dragDepth=0;$('#dropmark').classList.remove('visible');if(e.dataTransfer?.files?.length)await useFiles(e.dataTransfer.files)});
+function perspective(fov,asp,near,far){const f=1/Math.tan(fov/2);return new Float32Array([f/asp,0,0,0, 0,f,0,0, 0,0,(far+near)/(near-far),-1, 0,0,2*far*near/(near-far),0])}
+function resize(){W=innerWidth;H=innerHeight;dpr=Math.min(devicePixelRatio||1,1.8);canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);gl.viewport(0,0,canvas.width,canvas.height);aspect=W/H;displayHeight=aspect<.85?5.10:5.70;displayWidth=displayHeight*.74;gl.useProgram(program);gl.uniformMatrix4fv(uniforms.uProjection,false,perspective(50*Math.PI/180,aspect,.1,100));}
+addEventListener('resize',resize);resize();
+const viewHeight=2*9.2*Math.tan(50*Math.PI/360);
+function worldAtPointer(clientX,clientY){return {x:(clientX/W-.5)*viewHeight*aspect, y:(.5-clientY/H)*viewHeight}}
+canvas.addEventListener('pointerenter',()=>{pointerInside=true});
+canvas.addEventListener('pointerleave',()=>{pointerInside=false;bulge=0});
+canvas.addEventListener('pointerdown',e=>{if($('#lightbox').classList.contains('open'))return;dragging=true;dragged=false;downX=lastX=e.clientX;downY=e.clientY;canvas.classList.add('dragging');canvas.setPointerCapture(e.pointerId)});
+canvas.addEventListener('pointermove',e=>{
+ const p=worldAtPointer(e.clientX,e.clientY);pointerX=p.x;pointerY=p.y;
+ if(pointerInside)bulge=Math.min(1.0,bulge+.06);
+ if(dragging){const dx=e.clientX-lastX;targetScroll=limitScroll(targetScroll-dx/W*(viewHeight*aspect)*1.15);lastX=e.clientX;if(Math.abs(e.clientX-downX)+Math.abs(e.clientY-downY)>7)dragged=true}
+});
+function clickItem(mx,my){
+ const panelStride=displayWidth+gaps();const approximateX=(mx/W-.5)*viewHeight*aspect;
+ let winner=0,dist=Infinity;
+ for(let i=0;i<photoItems.length;i++){
+  const sx=i*panelStride-scroll;const d=Math.abs(approximateX-sx);
+  if(d<dist){winner=i;dist=d}
+ }
+ if(dist<(displayWidth*.8+1.1))openLightbox(winner);
+}
+canvas.addEventListener('pointerup',e=>{if(!dragged)clickItem(e.clientX,e.clientY);dragging=false;canvas.classList.remove('dragging')});
+canvas.addEventListener('pointercancel',()=>{dragging=false;canvas.classList.remove('dragging')});
+canvas.addEventListener('wheel',e=>{if($('#lightbox').classList.contains('open'))return;e.preventDefault();const amt=e.deltaMode===1?e.deltaY*15:e.deltaY;targetScroll=limitScroll(targetScroll+amt*.008);},{passive:false});
+let focused=0;
+function openLightbox(idx){focused=idx;const p=photoItems[focused];if(!p)return;$('#large').src=p.url;$('#large').alt=p.label;$('#photoLabel').textContent=String(focused+1).padStart(2,'0')+' / '+String(photoItems.length).padStart(2,'0')+'   —   '+p.label;$('#lightbox').classList.add('open');$('#lightbox').setAttribute('aria-hidden','false')}
+function closeLightbox(){$('#lightbox').classList.remove('open');$('#lightbox').setAttribute('aria-hidden','true')}
+$('#close').onclick=closeLightbox;
+$('#prev').onclick=()=>openLightbox((focused-1+photoItems.length)%photoItems.length);
+$('#next').onclick=()=>openLightbox((focused+1)%photoItems.length);
+$('#lightbox').addEventListener('click',e=>{if(e.target===$('#lightbox'))closeLightbox()});
+addEventListener('keydown',e=>{
+ if(e.key==='Escape'){closeLightbox();$('#settings').classList.remove('open')}
+ if($('#lightbox').classList.contains('open')){if(e.key==='ArrowLeft')$('#prev').click();if(e.key==='ArrowRight')$('#next').click()}
+ else if(e.key==='ArrowRight'){targetScroll=limitScroll(targetScroll+displayWidth+gaps())}
+ else if(e.key==='ArrowLeft'){targetScroll=limitScroll(targetScroll-displayWidth-gaps())}
+});
+const reduceMotion=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const previewMode=new URLSearchParams(location.search).has('preview');
+let previewStart=0;
+function frame(time){
+ t=time*.001;const dt=.016;
+ if(previewMode){if(!previewStart)previewStart=t;const duration=7;const progress=Math.min(1,(t-previewStart)/duration);targetScroll=limitScroll(progress*(photoItems.length-1)*(displayWidth+gaps()));}
+ scroll+=(targetScroll-scroll)*.095;
+ const change=Math.abs(scroll-lastScroll);lastScroll=scroll;
+ velocity+=(Math.min(1,change*9)-velocity)*.09;
+ if(!pointerInside)bulge*=.91;
+ gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
+ gl.useProgram(program);gl.bindVertexArray(vao);
+ set1('uScroll',scroll);set1('uTime',reduceMotion?0:t);set1('uVelocity',reduceMotion?0:velocity);
+ set1('uAspect',aspect);set1('uWave',knobs.wave/100);set1('uDepth',knobs.depth/100);set1('uTwist',knobs.twist/100);set1('uWind',reduceMotion?0:knobs.wind/100);set1('uGap',gaps());
+ set1('uPointerX',pointerX);set1('uPointerY',pointerY);set1('uBulge',reduceMotion?0:bulge);
+ set1('uPanelWidth',displayWidth);set1('uPanelHeight',displayHeight);set1('uPanelAspect',displayWidth/displayHeight);
+ gl.activeTexture(gl.TEXTURE0);gl.uniform1i(uniforms.uTexture,0);
+ for(let i=0;i<photoItems.length;i++){
+  const x=i*(displayWidth+gaps())-scroll;
+  const item=photoItems[i];
+  if(Math.abs(x)>viewHeight*aspect*.75+displayWidth*1.5){if(item.video&&!item.video.paused)item.video.pause();continue}
+  if(item.video){
+   if(item.video.paused)item.video.play().catch(()=>{});
+   if(item.video.readyState>=2&&t-item.lastUpload>1/30){gl.bindTexture(gl.TEXTURE_2D,item.tex);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,item.video);item.lastUpload=t}
+  }
+  set1('uIndex',i);set1('uImageAspect',item.aspect);
+  gl.bindTexture(gl.TEXTURE_2D,item.tex);gl.drawElements(gl.TRIANGLES,indexCount,gl.UNSIGNED_SHORT,0);
+ }
+ syncCount();requestAnimationFrame(frame);
+}
+demo();$('#loading').style.display='none';requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
