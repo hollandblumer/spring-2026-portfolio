@@ -38,6 +38,7 @@ const FILTER_PROJECT_INDICES = {
     26,
     24,
     2,
+    33,
     3,
     8,
     6,
