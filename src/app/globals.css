@@ -965,9 +965,12 @@ nextjs-portal {
 }
 
 .slideout-menu .slideout-menu__work-list button {
-  font-size: clamp(0.78rem, 2.7vw, 0.95rem);
-  filter: url(#home-project-title-contour-small);
-  opacity: 0.62;
+  font-family: var(--font-geist-sans), sans-serif;
+  font-size: 0.78rem;
+  font-weight: 400;
+  letter-spacing: normal;
+  filter: none;
+  opacity: 0.88;
 }
 
 .slideout-menu .slideout-menu__work-list button[aria-current="page"] {
