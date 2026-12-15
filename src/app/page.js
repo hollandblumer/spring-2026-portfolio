@@ -1439,7 +1439,7 @@ export default function Home() {
         }`}
       >
         <Preloader
-          sceneSrc="/loader-scenes/slinky-grid.html?v=color-stable-video-9&look=sheen&skipLoader=1"
+          sceneSrc="/loader-scenes/slinky-grid.html?v=faster-mobile-icons-11&look=sheen&skipLoader=1"
           canExit={assetsReady}
           onExitStart={() => {
             setPreloaderExiting(true);

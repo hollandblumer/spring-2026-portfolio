@@ -323,6 +323,15 @@ body {
   position: fixed !important;
 }
 
+.portfolio-grid-input-layer {
+  touch-action: none;
+  overscroll-behavior: none;
+}
+
+.portfolio-grid-frame {
+  pointer-events: none;
+}
+
 @supports (-webkit-touch-callout: none) {
   .portfolio-grid-input-layer {
     touch-action: none;

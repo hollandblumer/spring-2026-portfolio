@@ -571,7 +571,8 @@
        until three.js has downloaded. The loader auto-simulates up to
        CONFIG.autoCeiling in the meantime, then this takes over. */
     const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const revealMs=reduceMotion?220:780,introSec=reduceMotion?.18:.48;
+    const mobileViewport=matchMedia('(max-width: 768px)').matches;
+    const revealMs=reduceMotion?160:(mobileViewport?320:780),introSec=reduceMotion?.12:(mobileViewport?.24:.48);
     const startTime=performance.now();
     let assetsDone=0,assetsTotal=13,assetsLoaded=false,sceneReady=false;
     let revealAt=0,reveal=0,introDone=false;
@@ -1049,7 +1050,7 @@
         if(!visible.has(index))playingSince.delete(index);
       }
       if(!visible.size)return new Set();
-      const rowCapacity=Math.max(1,Math.min(columns,visible.size));
+      const rowCapacity=Math.max(1,Math.min(innerWidth<=768?2:columns,visible.size));
       const ordered=[...visible].sort((a,b)=>(playbackPriority.get(a)??Infinity)-(playbackPriority.get(b)??Infinity));
       for(const index of ordered){
         if(playingSince.size>=rowCapacity)break;
@@ -1077,7 +1078,7 @@
             card.material.uniforms.uOpacity.value=e;
             const s=cardScale*(.88+.12*e);setCardScale(card,s);
           }
-          if(reveal>=1){introDone=true;reveal=1;document.body.classList.add('done');for(const card of cards){card.material.uniforms.uOpacity.value=1;setCardScale(card,cardScale)}setTimeout(()=>parent.postMessage('portfolio-loader-complete',location.origin),100)}
+          if(reveal>=1){introDone=true;reveal=1;document.body.classList.add('done');for(const card of cards){card.material.uniforms.uOpacity.value=1;setCardScale(card,cardScale)}setTimeout(()=>parent.postMessage('portfolio-loader-complete',location.origin),mobileViewport?35:100)}
         }
       }
       const visibleVideoProjects=new Set();
@@ -1106,11 +1107,15 @@
             rowPosition.set(card.userData.row,card.position.y);
           }
           const rowsByPosition=[...rowPosition];
-          const activeRow=Math.abs(velocity)>.002
-            ?rowsByPosition.sort((a,b)=>velocity>0?a[1]-b[1]:b[1]-a[1])[0][0]
-            :rowsByPosition.sort((a,b)=>Math.abs(a[1])-Math.abs(b[1]))[0][0];
+          const orderedRows=Math.abs(velocity)>.002
+            ?rowsByPosition.sort((a,b)=>velocity>0?a[1]-b[1]:b[1]-a[1])
+            :rowsByPosition.sort((a,b)=>Math.abs(a[1])-Math.abs(b[1]));
+          const activeRowCount=innerWidth<=768?2:1;
+          const activeRows=new Set(
+            orderedRows.slice(0,activeRowCount).map(row=>row[0]),
+          );
           for(const card of visibleCards){
-            if(card.userData.row===activeRow)visibleVideoProjects.add(card.userData.projectIndex);
+            if(activeRows.has(card.userData.row))visibleVideoProjects.add(card.userData.projectIndex);
           }
         }else{
           for(const card of visibleCards)visibleVideoProjects.add(card.userData.projectIndex);
