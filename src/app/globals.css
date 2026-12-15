@@ -969,12 +969,15 @@ nextjs-portal {
   font-size: 0.78rem;
   font-weight: 400;
   letter-spacing: normal;
-  filter: none;
-  opacity: 0.88;
+  color: rgb(0 0 0 / 88%);
+  filter: none !important;
+  -webkit-filter: none !important;
+  text-shadow: none !important;
+  opacity: 1;
 }
 
 .slideout-menu .slideout-menu__work-list button[aria-current="page"] {
-  opacity: 1;
+  color: #000;
 }
 
 .teamples-page {
