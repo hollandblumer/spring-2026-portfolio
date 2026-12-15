@@ -27,6 +27,14 @@ body {
   font-family: Arial, Helvetica, sans-serif;
 }
 
+h1 {
+  filter: url(#project-title-contour-medium);
+}
+
+h2 {
+  filter: url(#project-title-contour-small);
+}
+
 @keyframes grid-enter {
   from {
     opacity: 0;
@@ -56,15 +64,15 @@ body {
 .project-page-reveal h1 {
   font-weight: 800;
   letter-spacing: -0.03em;
-  filter: url(#project-title-contour);
+  filter: url(#home-project-title-contour);
 }
 
 .portfolio-contour-title--small {
-  filter: url(#project-title-contour-small);
+  filter: url(#home-project-title-contour-small);
 }
 
 .portfolio-contour-title--medium {
-  filter: url(#project-title-contour-medium);
+  filter: url(#home-project-title-contour-medium);
 }
 
 .project-page-reveal.is-ready {
@@ -892,7 +900,7 @@ nextjs-portal {
   font-weight: 800;
   font-size: 28px;
   letter-spacing: -0.03em;
-  filter: url(#project-title-contour-medium);
+  filter: url(#home-project-title-contour-medium);
   background: transparent;
   border: 0;
   padding: 0;

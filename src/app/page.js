@@ -36,16 +36,17 @@ const FILTER_PROJECT_INDICES = {
     1,
     12,
     26,
-    32,
     24,
     2,
     3,
     8,
     6,
+    16,
+    32,
   ],
   "creative-coding": [23, 29, 0, 2, 26, 3, 6, 7, 5, 31],
   transitions: [12, 24, 26],
-  "fullstack-projects": [1, 4, 11, 22, 23, 30],
+  "fullstack-projects": [1, 4, 9, 30],
   "cms-websites": [15, 10, 16, 17, 19, 20, 21],
 };
 const PROJECTS = [
@@ -379,6 +380,7 @@ const PROJECTS = [
     title: "Doom Scroll",
     type: "video",
     src: "/videos/doom-scroll-hollandblumer-angled-first.mp4",
+    detailSrc: "/videos/doom-scroll-compilation-web.mp4",
     poster: "/optimized-posters/doom-scroll.jpg",
     blurb:
       "Doom Scroll grew out of another experiment where I was playing with the curl and physical movement of paper. As the surface folded and rolled through space, it started to feel less like a sheet and more like an endless digital scroll. That connection became the starting point for this piece: a play on scrolling that gives a familiar screen gesture weight, depth, and a slightly unsettling physical presence.\n\nI tested the system with different kinds of content to see how the motion changed what the scroll communicated. Some versions use maps, turning navigation into a continuous rolling landscape. Others use only text, letting language become the structure and texture of the form. I also experimented with text placed over image backgrounds, where the words and imagery bend together as a single moving surface.\n\nThe project is both a motion study and a small reflection on doomscrolling itself. Instead of content disappearing cleanly beyond the edge of a screen, it curls back into view, accumulating like a physical object and making the endlessness of the gesture visible.",
@@ -402,6 +404,13 @@ const PROJECTS = [
     href: "/loader-scenes/lens-counter.html",
     blurb:
       "A WebGL loading counter that turns changing numerals into a responsive glass object. The animation combines refraction, RGB dispersion, pointer trails, spring-based progress, and an expanding lens transition that opens into the next scene.",
+  },
+  {
+    id: "cheryl-fudge-floating",
+    title: "Cheryl Fudge",
+    type: "video",
+    src: "/videos/cheryl-fudge-floating-4x5.mp4",
+    poster: "/optimized-posters/cheryl-fudge-floating.webp",
   },
 ];
 
@@ -752,10 +761,13 @@ export default function Home() {
 
   const handleOpenGridProject = (index) => {
     const selectedProject = PROJECTS[index];
-    const resolvedIndex =
-      selectedProject?.id === "rip-open"
-        ? PROJECTS.findIndex((project) => project.id === "type-lab")
-        : index;
+    const linkedProjectId = {
+      "rip-open": "type-lab",
+      "cheryl-fudge-floating": "cheryl-fudge",
+    }[selectedProject?.id];
+    const resolvedIndex = linkedProjectId
+      ? PROJECTS.findIndex((project) => project.id === linkedProjectId)
+      : index;
     const project = PROJECTS[resolvedIndex];
     if (!project) return;
 
@@ -796,17 +808,17 @@ export default function Home() {
     >
       <svg width="0" height="0" className="absolute" aria-hidden="true">
         <defs>
-          <filter id="project-title-contour" x="-15%" y="-30%" width="130%" height="160%">
+          <filter id="home-project-title-contour" x="-15%" y="-30%" width="130%" height="160%">
             <feGaussianBlur in="SourceGraphic" stdDeviation="0.7" result="blur" />
             <feColorMatrix in="blur" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 14 -6.5" result="goo" />
             <feComposite in="SourceGraphic" in2="goo" operator="atop" />
           </filter>
-          <filter id="project-title-contour-small" x="-15%" y="-30%" width="130%" height="160%">
+          <filter id="home-project-title-contour-small" x="-15%" y="-30%" width="130%" height="160%">
             <feGaussianBlur in="SourceGraphic" stdDeviation="0.22" result="blur" />
             <feColorMatrix in="blur" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 10 -4.5" result="goo" />
             <feComposite in="SourceGraphic" in2="goo" operator="atop" />
           </filter>
-          <filter id="project-title-contour-medium" x="-15%" y="-30%" width="130%" height="160%">
+          <filter id="home-project-title-contour-medium" x="-15%" y="-30%" width="130%" height="160%">
             <feGaussianBlur in="SourceGraphic" stdDeviation="0.42" result="blur" />
             <feColorMatrix in="blur" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 12 -5.5" result="goo" />
             <feComposite in="SourceGraphic" in2="goo" operator="atop" />
@@ -1071,7 +1083,7 @@ export default function Home() {
                     </div>
                   ) : gridProject.type === "video" ? (
                     <video
-                      src={gridProject.src}
+                      src={gridProject.detailSrc || gridProject.src}
                       poster={gridProject.poster}
                       aria-label={gridProject.title}
                       autoPlay
@@ -1529,7 +1541,7 @@ export default function Home() {
         }`}
       >
         <Preloader
-          sceneSrc="/loader-scenes/slinky-grid.html?v=crisp-mobile-video-13&look=sheen&skipLoader=1"
+          sceneSrc="/loader-scenes/slinky-grid.html?v=faster-mobile-scroll-14&look=sheen&skipLoader=1"
           canExit={assetsReady}
           onExitStart={() => {
             setPreloaderExiting(true);

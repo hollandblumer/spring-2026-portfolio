@@ -44,6 +44,25 @@ export default function RootLayout({ children }) {
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body suppressHydrationWarning className="min-h-full flex flex-col">
+        <svg width="0" height="0" className="absolute" aria-hidden="true">
+          <defs>
+            <filter id="project-title-contour" x="-15%" y="-30%" width="130%" height="160%">
+              <feGaussianBlur in="SourceGraphic" stdDeviation="0.7" result="blur" />
+              <feColorMatrix in="blur" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 14 -6.5" result="goo" />
+              <feComposite in="SourceGraphic" in2="goo" operator="atop" />
+            </filter>
+            <filter id="project-title-contour-small" x="-15%" y="-30%" width="130%" height="160%">
+              <feGaussianBlur in="SourceGraphic" stdDeviation="0.22" result="blur" />
+              <feColorMatrix in="blur" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 10 -4.5" result="goo" />
+              <feComposite in="SourceGraphic" in2="goo" operator="atop" />
+            </filter>
+            <filter id="project-title-contour-medium" x="-15%" y="-30%" width="130%" height="160%">
+              <feGaussianBlur in="SourceGraphic" stdDeviation="0.42" result="blur" />
+              <feColorMatrix in="blur" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 12 -5.5" result="goo" />
+              <feComposite in="SourceGraphic" in2="goo" operator="atop" />
+            </filter>
+          </defs>
+        </svg>
         {children}
       </body>
     </html>
