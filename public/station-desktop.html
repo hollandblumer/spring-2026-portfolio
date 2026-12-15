@@ -86,11 +86,13 @@
   .close-project:hover { background: #000; transform: scale(1.05); }
   .close-project:active { transform: scale(.94); }
 
-  .ico svg { width: 28px; height: 28px; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+  .ico svg { width: 28px; height: 28px; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
 </style>
 </head>
 <body>
-<button class="close-project" id="close-project" type="button" aria-label="Close Station project" title="Close">×</button>
+<button class="close-project" id="close-project" type="button" aria-label="Close Station project" title="Close">
+  <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+</button>
 <div class="fit" id="fit">
 <div class="app" id="app">
 
@@ -190,24 +192,25 @@
       window.parent.postMessage({ type: 'close-station-desktop' }, window.location.origin);
       return;
     }
-    if (window.history.length > 1) window.history.back();
-    else window.location.assign('/');
+    window.location.assign('/');
   });
 
   // ---- gig list ----
   const icons = {
-    ne:  '<path d="M7 17L17 7M9 7h8v8"/>',
-    e:   '<path d="M4 12h15M13 6l6 6-6 6"/>',
-    n:   '<path d="M12 20V5M6 11l6-6 6 6"/>',
-    ast: '<path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"/>'
+    laptop: '<rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/>',
+    spark: '<path fill="#111" stroke="none" d="M10 3l1.6 4.9L16.5 9.5l-4.9 1.6L10 16l-1.6-4.9L3.5 9.5l4.9-1.6z"/><path fill="#111" stroke="none" d="M18 13l.8 2.2 2.2.8-2.2.8L18 19l-.8-2.2-2.2-.8 2.2-.8z"/>',
+    code: '<path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14"/>',
+    shield: '<path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
+    globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/>',
+    check: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12.5l2.8 2.8L16 9.5"/>'
   };
   const gigs = [
-    ['ne',  '#2f6fe0', 'AI writing evaluator', 'Remote', '$35/hr', 'Shared by Priya'],
-    ['ast', '#f2522a', 'Model quality reviewer', 'Remote', '$40/hr', 'Shared by Jordan'],
-    ['e',   '#c9963a', 'Code eval specialist', 'Hybrid', '$50/hr', 'Shared by Lena'],
-    ['n',   '#f7c934', 'Safety evaluator', 'Remote', '$38–50/hr', 'Shared by Sam'],
-    ['ast', '#9c9c9d', 'Multilingual rater', 'Remote', '$30/hr', 'New today'],
-    ['ne',  '#2f6fe0', 'RLHF annotator', 'Remote', '$28/hr', 'New today']
+    ['laptop', '#2f6fe0', 'AI writing evaluator', 'Remote', '$35/hr', 'Shared by Priya'],
+    ['spark',  '#f2522a', 'Model quality reviewer', 'Remote', '$40/hr', 'Shared by Jordan'],
+    ['code',   '#c9963a', 'Code eval specialist', 'Hybrid', '$50/hr', 'Shared by Lena'],
+    ['shield', '#f7c934', 'Safety evaluator', 'Remote', '$38–50/hr', 'Shared by Sam'],
+    ['globe',  '#9c9c9d', 'Multilingual rater', 'Remote', '$30/hr', 'New today'],
+    ['check',  '#2f6fe0', 'RLHF annotator', 'Remote', '$28/hr', 'New today']
   ];
   document.getElementById('gigs').innerHTML = gigs.map(([ic, bg, title, where, pay, via]) => `
     <a href="#" onclick="return false" class="gig">

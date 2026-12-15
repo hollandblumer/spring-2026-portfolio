@@ -65,7 +65,7 @@
   .gig { display: flex; align-items: center; gap: 14px; padding: 11px 4px 11px 0; border: 0; background: none; text-align: left; cursor: pointer; width: 100%; border-radius: 14px; }
   .gig:hover { background: #cfcfcf; }
   .ico { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0; }
-  .ico svg { width: 26px; height: 26px; fill: none; stroke: #111; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+  .ico svg { width: 26px; height: 26px; fill: none; stroke: #111; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
   .txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
   .txt b { font-size: 17px; font-weight: 850; letter-spacing: -0.3px; }
   .txt span { font-size: 14px; font-weight: 600; }
@@ -270,23 +270,25 @@
 <script>
   // ---------- data ----------
   const SYM = {
-    ne:  '<path d="M7 17L17 7M9 7h8v8"/>',
-    e:   '<path d="M4 12h15M13 6l6 6-6 6"/>',
-    n:   '<path d="M12 20V5M6 11l6-6 6 6"/>',
-    ast: '<path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"/>'
+    laptop: '<rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/>',
+    spark: '<path fill="#111" stroke="none" d="M10 3l1.6 4.9L16.5 9.5l-4.9 1.6L10 16l-1.6-4.9L3.5 9.5l4.9-1.6z"/><path fill="#111" stroke="none" d="M18 13l.8 2.2 2.2.8-2.2.8L18 19l-.8-2.2-2.2-.8 2.2-.8z"/>',
+    code: '<path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14"/>',
+    shield: '<path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
+    globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/>',
+    check: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12.5l2.8 2.8L16 9.5"/>'
   };
   const gigs = [
-    { id: 'g1', title: 'AI response rater', co: 'Field Labs', where: 'Remote', pay: '$32–45/hr', hours: '10–20 hrs/wk', by: 'Maya Chen', byAv: 'MC', byC: '#2f6fe0', color: '#2f6fe0', sym: 'ne', tags: ['LLM', 'Eval'], starts: 'Jan 5',
+    { id: 'g1', title: 'AI response rater', co: 'Field Labs', where: 'Remote', pay: '$32–45/hr', hours: '10–20 hrs/wk', by: 'Maya Chen', byAv: 'MC', byC: '#2f6fe0', color: '#2f6fe0', sym: 'check', tags: ['LLM', 'Eval'], starts: 'Jan 5',
       about: 'Rate and compare chatbot answers for helpfulness and accuracy. Short tasks you can fit around other work, with weekly pay.' },
-    { id: 'g2', title: 'AI writing evaluator', co: 'Quill', where: 'Remote', pay: '$35/hr', hours: '15 hrs/wk', by: 'Priya Nair', byAv: 'PN', byC: '#f7c934', color: '#2f6fe0', sym: 'ne', tags: ['Writing', 'Eval'], starts: 'Dec 28',
+    { id: 'g2', title: 'AI writing evaluator', co: 'Quill', where: 'Remote', pay: '$35/hr', hours: '15 hrs/wk', by: 'Priya Nair', byAv: 'PN', byC: '#f7c934', color: '#2f6fe0', sym: 'laptop', tags: ['Writing', 'Eval'], starts: 'Dec 28',
       about: 'Score long-form writing from new models against a style rubric and leave short notes on what to fix.' },
-    { id: 'g3', title: 'Model quality reviewer', co: 'Vela', where: 'Remote', pay: '$40/hr', hours: '20 hrs/wk', by: 'Jordan Okafor', byAv: 'JO', byC: '#2f6fe0', color: '#f2522a', sym: 'ast', tags: ['QA', 'LLM'], starts: 'Jan 12',
+    { id: 'g3', title: 'Model quality reviewer', co: 'Vela', where: 'Remote', pay: '$40/hr', hours: '20 hrs/wk', by: 'Jordan Okafor', byAv: 'JO', byC: '#2f6fe0', color: '#f2522a', sym: 'spark', tags: ['QA', 'LLM'], starts: 'Jan 12',
       about: 'Review samples from each model release, flag regressions and write clear bug reports for the research team.' },
-    { id: 'g4', title: 'Code eval specialist', co: 'Northwind', where: 'Hybrid', pay: '$50/hr', hours: '20–30 hrs/wk', by: 'Lena Ruiz', byAv: 'LR', byC: '#9c9c9d', color: '#c9963a', sym: 'e', tags: ['Python', 'Code'], starts: 'Jan 8',
+    { id: 'g4', title: 'Code eval specialist', co: 'Northwind', where: 'Hybrid', pay: '$50/hr', hours: '20–30 hrs/wk', by: 'Lena Ruiz', byAv: 'LR', byC: '#9c9c9d', color: '#c9963a', sym: 'code', tags: ['Python', 'Code'], starts: 'Jan 8',
       about: 'Check model-written code for correctness and style, and write test cases that catch tricky failures.' },
-    { id: 'g5', title: 'Safety evaluator', co: 'Field Labs', where: 'Remote', pay: '$38–50/hr', hours: '10 hrs/wk', by: 'Sam Rivera', byAv: 'SR', byC: '#c9963a', color: '#f7c934', sym: 'n', tags: ['Safety', 'Policy'], starts: 'Jan 15',
+    { id: 'g5', title: 'Safety evaluator', co: 'Field Labs', where: 'Remote', pay: '$38–50/hr', hours: '10 hrs/wk', by: 'Sam Rivera', byAv: 'SR', byC: '#c9963a', color: '#f7c934', sym: 'shield', tags: ['Safety', 'Policy'], starts: 'Jan 15',
       about: 'Probe models for unsafe answers against a written policy and label each case with a severity.' },
-    { id: 'g6', title: 'Multilingual rater', co: 'Quill', where: 'Remote', pay: '$30/hr', hours: 'Flexible', by: 'Priya Nair', byAv: 'PN', byC: '#f7c934', color: '#9c9c9d', sym: 'ast', tags: ['Spanish', 'Eval'], starts: 'Anytime',
+    { id: 'g6', title: 'Multilingual rater', co: 'Quill', where: 'Remote', pay: '$30/hr', hours: 'Flexible', by: 'Priya Nair', byAv: 'PN', byC: '#f7c934', color: '#9c9c9d', sym: 'globe', tags: ['Spanish', 'Eval'], starts: 'Anytime',
       about: 'Rate model answers in Spanish for fluency and accuracy. Native or near-native speakers only.' }
   ];
   const people = [
