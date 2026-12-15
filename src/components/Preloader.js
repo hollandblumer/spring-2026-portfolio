@@ -14,7 +14,7 @@ export default function Preloader({
   projectOpen = false,
   videosPaused = false,
   canExit = false,
-  sceneSrc = "/loader-scenes/slinky-grid.html?v=visible-videos-71",
+  sceneSrc = "/loader-scenes/slinky-grid.html?v=ccnyc-space-72",
 }) {
   const frameRef = useRef(null);
   const frameLoadedRef = useRef(false);

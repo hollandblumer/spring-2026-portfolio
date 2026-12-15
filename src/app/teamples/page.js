@@ -3,9 +3,8 @@
 import { useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { Bricolage_Grotesque } from "next/font/google";
+import { Inter } from "next/font/google";
 import ElasticMenu from "../../components/ElasticMenu";
-import Preloader from "../../components/Preloader";
 import SmearEffect from "../../components/templates/SmearEffect";
 import TemplatesHeader from "../../components/templates/TemplatesHeader";
 
@@ -50,9 +49,9 @@ const TwistText = dynamic(() => import("../../components/templates/TwistText"), 
   ),
 });
 
-const bricolage = Bricolage_Grotesque({
+const inter = Inter({
   subsets: ["latin"],
-  weight: ["400", "600", "800"],
+  weight: "800",
 });
 
 function InstagramIcon(props) {
@@ -102,7 +101,6 @@ function CodePenIcon(props) {
 
 export default function TemplatesPage() {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [preloaderDone, setPreloaderDone] = useState(false);
   const [activeFilter, setActiveFilter] = useState("contour-lines");
 
   return (
@@ -200,7 +198,7 @@ export default function TemplatesPage() {
         </nav>
 
         <div className="teamples-header">
-          <div className={`templates-page-title ${bricolage.className}`}>
+          <div className={`templates-page-title ${inter.className}`}>
             <TemplatesHeader />
             <p>Pick a template, adjust the settings, and export something usable.</p>
           </div>
@@ -212,7 +210,7 @@ export default function TemplatesPage() {
                 type="button"
                 className={`teamples-filter-button${
                   activeFilter === filter.key ? " is-active" : ""
-                } ${bricolage.className}`}
+                } ${inter.className}`}
                 onClick={() => setActiveFilter(filter.key)}
               >
                 {filter.label}
@@ -234,11 +232,6 @@ export default function TemplatesPage() {
         </div>
       </div>
 
-      {!preloaderDone && (
-        <div className="fixed inset-0 z-[2000] bg-[#E33003]">
-          <Preloader canExit onComplete={() => setPreloaderDone(true)} />
-        </div>
-      )}
     </main>
   );
 }

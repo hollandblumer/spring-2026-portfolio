@@ -41,12 +41,10 @@ const FILTER_PROJECT_INDICES = {
     3,
     8,
     6,
-    16,
-    32,
   ],
   "creative-coding": [23, 29, 0, 2, 26, 3, 6, 7, 5, 31],
   transitions: [12, 24, 26],
-  "fullstack-projects": [1, 4, 9, 30],
+  "fullstack-projects": [1, 4, 9, 33, 30],
   "cms-websites": [15, 10, 16, 17, 19, 20, 21],
 };
 const PROJECTS = [
@@ -412,6 +410,21 @@ const PROJECTS = [
     src: "/videos/cheryl-fudge-floating-4x5.mp4",
     poster: "/optimized-posters/cheryl-fudge-floating.webp",
   },
+  {
+    id: "ccnyc-space",
+    title: "Creative Coding NYC — ccnyc.space",
+    type: "video",
+    src: "/videos/ccnyc-space.mp4",
+    poster: "/optimized-posters/ccnyc-space.jpg",
+    blurb:
+      "Building a home for the community\nI coded ccnyc.space as an interactive home for Creative Coding NYC: a place where the personality of the meetup could live alongside practical information about events, demos, and the people making work together. I wanted it to feel less like a standard organization website and more like entering one of our gatherings.\n\nThe map\nThe site is organized around a dark, wireframe model of New York City. I built the scene directly with Three.js and WebGL rather than using React Three Fiber, which gave me more control over the renderer, camera, materials, and movement. The map shifts as the interface changes, turning the city into both the background and the structure of the experience.\n\nMotion and interaction\nCustom GLSL vertex and fragment shaders create the real-time graphic effects, while p5.js drives procedural elements and animated typography. The opening sequence, changing CCNYC letterforms, meetup photographs, menu, calendar, and agenda all move within the same visual system. I used restrained color and a low-contrast treatment so the type and community imagery could emerge from the map without losing its depth.\n\nBuilding the site\nThe application uses Next.js, React, TypeScript, and Tailwind CSS, with custom CSS for the more specific interface and motion work. I also built the supporting REST API and SQLite data layer used for community content and rotating featured artwork. The result brings event information and an evolving gallery into one site while leaving room for the identity to keep changing with the community.",
+    links: [
+      {
+        label: "Visit ccnyc.space",
+        href: "https://ccnyc.space",
+      },
+    ],
+  },
 ];
 
 const HOME_PROJECT_INDICES = PROJECTS.flatMap((project, index) =>
@@ -604,6 +617,7 @@ export default function Home() {
   const [preloaderAnimationDone, setPreloaderAnimationDone] = useState(true);
   const [mounted, setMounted] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [workMenuOpen, setWorkMenuOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
   const [currentSlide, setCurrentSlide] = useState(1);
   const [showAboutCard, setShowAboutCard] = useState(false);
@@ -846,7 +860,12 @@ export default function Home() {
               <div className="h-11 w-11">
                 <ElasticMenu
                   isOpen={menuOpen}
-                  onClick={() => setMenuOpen((prev) => !prev)}
+                  onClick={() => {
+                    setMenuOpen((open) => {
+                      if (!open) setWorkMenuOpen(false);
+                      return !open;
+                    });
+                  }}
                 />
               </div>
               <div ref={filterRef} className="portfolio-filter" data-grid-glass>
@@ -931,6 +950,7 @@ export default function Home() {
                 event.preventDefault();
                 event.stopPropagation();
                 setMenuOpen(false);
+                setWorkMenuOpen(false);
               }}
             />
           )}
@@ -956,6 +976,51 @@ export default function Home() {
                 >
                   About
                 </button>
+              </li>
+              <li className="slideout-menu__work">
+                <button
+                  type="button"
+                  className="slideout-menu__work-trigger"
+                  aria-expanded={workMenuOpen}
+                  aria-controls="slideout-work-categories"
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    setWorkMenuOpen((open) => !open);
+                  }}
+                >
+                  <span>Work</span>
+                  <ChevronDown aria-hidden="true" />
+                </button>
+                <ul
+                  id="slideout-work-categories"
+                  className={`slideout-menu__work-list${workMenuOpen ? " is-open" : ""}`}
+                >
+                  {PROJECT_FILTERS.map((filter) => (
+                    <li key={filter.value}>
+                      <button
+                        type="button"
+                        aria-current={projectFilter === filter.value ? "page" : undefined}
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          const currentIsCategory = projectFilter !== "all";
+                          const nextIsCategory = filter.value !== "all";
+                          if (!currentIsCategory && nextIsCategory) {
+                            regularGridEffectStrengthRef.current = gridEffectStrength;
+                            setGridEffectStrength(0.1);
+                          } else if (currentIsCategory && !nextIsCategory) {
+                            setGridEffectStrength(regularGridEffectStrengthRef.current);
+                          }
+                          setProjectFilter(filter.value);
+                          setFilterOpen(false);
+                          setMenuOpen(false);
+                          setWorkMenuOpen(false);
+                        }}
+                      >
+                        {filter.label}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
               </li>
               <li>
                 <a
