@@ -898,11 +898,11 @@
       parent.postMessage({type:'portfolio-loader-open-project',index:card.userData.projectIndex},location.origin);
     }
     function pickCard(e){setPointer(e);raycaster.setFromCamera(pointer,camera);return raycaster.intersectObjects(cards.filter(card=>card.visible&&card.parent===group&&card!==selected))[0]?.object||null}
-    function beginGridPointer(e){if(selected||!introDone)return;pickCard(e);dragging=true;moved=false;lastY=downY=e.clientY;downX=e.clientX;renderer.domElement.classList.add('dragging')}
-    function moveGridPointer(e){setPointer(e);if(!dragging||selected)return;const dy=e.clientY-lastY;lastY=e.clientY;if(Math.hypot(e.clientX-downX,e.clientY-downY)>6)moved=true;targetY-=dy*.0028;velocity=-dy*.0028}
-    function endGridPointer(e){if(!introDone)return;const tappedCard=pickCard(e);renderer.domElement.classList.remove('dragging');const was=dragging;dragging=false;if(!was||moved||!tappedCard)return;openCard(tappedCard)}
+    function beginGridPointer(e){if(selected)return;pickCard(e);dragging=true;moved=false;lastY=downY=e.clientY;downX=e.clientX;renderer.domElement.classList.add('dragging')}
+    function moveGridPointer(e){setPointer(e);if(!dragging||selected)return;const dy=e.clientY-lastY;lastY=e.clientY;const touch=e.pointerType==='touch'||innerWidth<=768,threshold=touch?3:6,scale=touch?.006:.0028;if(Math.hypot(e.clientX-downX,e.clientY-downY)>threshold)moved=true;targetY-=dy*scale;velocity=-dy*scale}
+    function endGridPointer(e){const tappedCard=pickCard(e);renderer.domElement.classList.remove('dragging');const was=dragging;dragging=false;if(!was||moved||!tappedCard)return;openCard(tappedCard)}
     function cancelGridPointer(){dragging=false;renderer.domElement.classList.remove('dragging')}
-    function wheelGrid(e){if(selected||!introDone)return;e.preventDefault?.();const delta=e.deltaY*.00035;targetY+=delta;velocity=delta}
+    function wheelGrid(e){if(selected)return;e.preventDefault?.();const delta=e.deltaY*.00035;targetY+=delta;velocity=delta}
     addEventListener('pointerdown',beginGridPointer);
     addEventListener('pointermove',moveGridPointer);
     addEventListener('pointerup',endGridPointer);

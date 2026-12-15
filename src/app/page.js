@@ -549,7 +549,7 @@ function AboutOverlay({ onClose }) {
 
 export default function Home() {
   const router = useRouter();
-  const [preloaderAnimationDone, setPreloaderAnimationDone] = useState(false);
+  const [preloaderAnimationDone, setPreloaderAnimationDone] = useState(true);
   const [mounted, setMounted] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
@@ -1439,7 +1439,7 @@ export default function Home() {
         }`}
       >
         <Preloader
-          sceneSrc="/loader-scenes/slinky-grid.html?v=faster-mobile-icons-11&look=sheen&skipLoader=1"
+          sceneSrc="/loader-scenes/slinky-grid.html?v=responsive-mobile-scroll-12&look=sheen&skipLoader=1"
           canExit={assetsReady}
           onExitStart={() => {
             setPreloaderExiting(true);
