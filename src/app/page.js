@@ -3,7 +3,7 @@ import React, { useState, useEffect, useCallback, useRef } from "react";
 import { useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
 import { Inter } from "next/font/google";
-import { Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp } from "lucide-react";
+import { Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, X } from "lucide-react";
 import Preloader from "../components/Preloader";
 import ElasticMenu from "../components/ElasticMenu";
 
@@ -306,6 +306,8 @@ const PROJECTS = [
     type: "video",
     src: "/videos/ribbon-fold-web.mp4",
     poster: "/optimized-posters/ribbon-fold.webp",
+    blurb:
+      "Ribbon Fold was inspired by furniture design, which I often look to for ideas because of the way it gives flat materials dimension, structure, and movement. When I saw a chair built from a continuous folded form, it immediately clicked: I wanted to translate that same feeling into motion.\n\nThe animation treats the ribbon like a flexible sheet being shaped into an object. As it bends, overlaps, and turns through space, the form shifts between something graphic and something that could almost be sat in, preserving the dimensional quality that first drew me to the chair.",
   },
   {
     id: "ccnyc-satellite-art-show",
@@ -313,8 +315,15 @@ const PROJECTS = [
     type: "video",
     src: "/videos/ccnyc-showcase-4x5.mp4",
     poster: "/optimized-posters/ccnyc-showcase.webp",
+    gallery: [
+      {
+        src: "/photos/ccnyc-satellite-art-show/ccnyc-cover-charcoal.webp",
+        alt: "Creative Coding NYC Satellite Art Show showcase and networking promotional poster",
+        afterHeading: "Promotion and production",
+      },
+    ],
     blurb:
-      "A 4:5 animated poster for Creative Coding NYC's Satellite Art Show during Common Art Week NYC. The composition brings the event typography into motion while preserving the compressed, high-energy structure of the printed poster.",
+      "Organizing the show\nI organized Creative Coding NYC's Satellite Art Show during Common Art Week NYC, bringing together members of the community for an evening of creative technology, presentation, and networking.\n\nPromotion and production\nI designed an Instagram carousel introducing the seven presenters, unifying their varied portraits through circular crops and a charcoal-and-sage treatment. A restrained logo system, subtle grain, and the #171B21 background connected every card to the event identity. The animation was inspired by Wes Wilson's Bob Marley and the Wailers poster.\n\nEquipment and presenter coordination\nI brought equipment for the show and coordinated technical needs directly with the presenters, making sure each participant had the right setup to share their work. My role connected the event's visual identity with the practical production work required to make the showcase run smoothly.",
   },
   {
     id: "smear-transition",
@@ -380,7 +389,7 @@ const PROJECTS = [
     type: "image",
     src: "/optimized-posters/station-split-flap.png",
     poster: "/optimized-posters/station-split-flap.png",
-    href: "/station-split-flap-4x5.html",
+    href: "/station-desktop.html",
     blurb:
       "The Station is a data-training marketplace and community platform designed to help AI data trainers find one another, share trusted opportunities, and build more sustainable careers. Data-training work is often fragmented across short contracts, private referrals, and scattered online groups, which leaves workers repeatedly searching for their next project alone.\n\nThe marketplace brings those relationships into one shared space. Trainers can exchange job leads, make warm introductions, discover collaborators, and learn which opportunities are reliable through people who understand the work. Instead of treating every contract as an isolated gig, The Station turns the network around data training into lasting professional infrastructure.\n\nThe goal is to reduce time spent searching, strengthen peer support, and help trainers move toward better projects together. Its split-flap visual identity references transit boards and gathering places: new leads, connections, and possibilities arrive through a network that is always moving.",
   },
@@ -402,6 +411,21 @@ const HOME_PROJECT_INDICES = PROJECTS.flatMap((project, index) =>
     : [index],
 );
 const HOME_PROJECTS = HOME_PROJECT_INDICES.map((index) => PROJECTS[index]);
+
+function getProjectIntro(project) {
+  if (!project?.blurb) {
+    return project?.type === "video"
+      ? "A motion and interaction study exploring rhythm, form, and digital movement."
+      : "An interactive design project combining visual systems, experimentation, and technology.";
+  }
+
+  const lines = project.blurb.split("\n\n")[0].split("\n").filter(Boolean);
+  const text = lines.length > 1 && lines[0].length < 48 && !/[.!?]$/.test(lines[0])
+    ? lines.slice(1).join(" ")
+    : lines.join(" ");
+  const firstSentence = text.match(/^.*?[.!?](?:\s|$)/)?.[0]?.trim();
+  return firstSentence || text;
+}
 
 function InstagramIcon(props) {
   return (
@@ -477,6 +501,25 @@ function HelixIcon(props) {
   );
 }
 
+function CloseButton({ onClick, label = "Close" }) {
+  return (
+    <button
+      type="button"
+      className="project-close-button"
+      aria-label={label}
+      title={label}
+      onPointerDown={(event) => event.stopPropagation()}
+      onClick={(event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        onClick?.();
+      }}
+    >
+      <X aria-hidden="true" />
+    </button>
+  );
+}
+
 const OLIVE_CURSOR =
   "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Ccircle cx='14' cy='14' r='5' fill='%23705208' fill-opacity='0.95'/%3E%3Ccircle cx='14' cy='14' r='10' fill='none' stroke='%23705208' stroke-opacity='0.45' stroke-width='2'/%3E%3C/svg%3E\") 14 14, auto";
 const inter = Inter({
@@ -530,7 +573,7 @@ function AboutOverlay({ onClose }) {
         style={{ zIndex: 1000 }}
       />
       <div className="fixed left-5 top-5 z-[1003] h-11 w-11 sm:left-6 sm:top-6">
-        <ElasticMenu isOpen onClick={() => onClose()} />
+        <CloseButton label="Close about" onClick={onClose} />
       </div>
       <div
         className="slideout-menu open"
@@ -570,6 +613,7 @@ export default function Home() {
   const filterRef = useRef(null);
   const [projectRevealDone, setProjectRevealDone] = useState(false);
   const [uvSenseOpen, setUvSenseOpen] = useState(false);
+  const [stationDesktopOpen, setStationDesktopOpen] = useState(false);
 
   useEffect(() => {
     if (!uvSenseOpen) return undefined;
@@ -579,6 +623,24 @@ export default function Home() {
     document.addEventListener("keydown", closeOnEscape);
     return () => document.removeEventListener("keydown", closeOnEscape);
   }, [uvSenseOpen]);
+
+  useEffect(() => {
+    if (!stationDesktopOpen) return undefined;
+    const closeOnEscape = (event) => {
+      if (event.key === "Escape") setStationDesktopOpen(false);
+    };
+    const closeFromDesktop = (event) => {
+      if (event.origin === window.location.origin && event.data?.type === "close-station-desktop") {
+        setStationDesktopOpen(false);
+      }
+    };
+    document.addEventListener("keydown", closeOnEscape);
+    window.addEventListener("message", closeFromDesktop);
+    return () => {
+      document.removeEventListener("keydown", closeOnEscape);
+      window.removeEventListener("message", closeFromDesktop);
+    };
+  }, [stationDesktopOpen]);
 
   useEffect(() => {
     const closeFilter = (event) => {
@@ -984,7 +1046,7 @@ export default function Home() {
               )}
               <div className="project-page-reveal__content">
               <div className="fixed right-5 top-5 z-[1004] h-11 w-11 sm:right-6 sm:top-6">
-                <ElasticMenu isOpen onClick={() => setGridProjectIndex(null)} />
+                <CloseButton label="Close project" onClick={() => setGridProjectIndex(null)} />
               </div>
 
               <div className="mx-auto w-full max-w-[1240px] px-5 pb-20 pt-24 sm:px-8 sm:pb-28 sm:pt-28">
@@ -992,10 +1054,22 @@ export default function Home() {
                   <h1 className={`portfolio-contour-title max-w-4xl text-[clamp(2.15rem,4.5vw,4.25rem)] leading-[0.98] ${inter.className}`}>
                     {gridProject.title}
                   </h1>
+                  <p className="mt-5 w-full text-base font-normal leading-7 text-black/70 sm:text-lg sm:leading-8">
+                    {getProjectIntro(gridProject)}
+                  </p>
                 </div>
 
                 <div className="flex min-h-[52dvh] items-center justify-center overflow-hidden bg-transparent p-0 sm:min-h-[65dvh]">
-                  {gridProject.type === "video" ? (
+                  {gridProject.id === "station-split-flap" ? (
+                    <div className="h-[920px] w-full max-w-[484px] overflow-hidden rounded-[2rem] bg-[#d4d4d2] p-3">
+                      <iframe
+                        src="/station-mobile.html"
+                        title="The Station mobile data-training marketplace dashboard"
+                        className="h-full w-full rounded-[1.25rem] border-0"
+                        loading="eager"
+                      />
+                    </div>
+                  ) : gridProject.type === "video" ? (
                     <video
                       src={gridProject.src}
                       poster={gridProject.poster}
@@ -1025,7 +1099,13 @@ export default function Home() {
                     {gridProject.id === "poster-blueprint" && gridProject.href && (
                       <button
                         type="button"
-                        onClick={() => router.push(gridProject.href)}
+                        onClick={() => {
+                          if (gridProject.id === "station-split-flap") {
+                            setStationDesktopOpen(true);
+                          } else {
+                            router.push(gridProject.href);
+                          }
+                        }}
                         className={`mb-10 rounded-full bg-black px-7 py-3.5 text-xs font-semibold text-white transition hover:bg-black/75`}
                       >
                         Open project
@@ -1116,6 +1196,28 @@ export default function Home() {
               </div>
               </div>
             </article>
+          )}
+
+          {stationDesktopOpen && (
+            <div
+              className="fixed inset-0 z-[1300] bg-[#96999e]"
+              role="dialog"
+              aria-modal="true"
+              aria-label="The Station desktop project"
+            >
+              <iframe
+                src="/station-desktop.html"
+                title="The Station desktop data-training marketplace"
+                className="h-full w-full border-0"
+              />
+              <button
+                type="button"
+                onClick={() => setStationDesktopOpen(false)}
+                className="fixed left-5 top-5 z-[1302] rounded-full border border-white/60 bg-black/85 px-5 py-3 text-sm font-semibold text-white shadow-lg backdrop-blur transition hover:bg-black sm:left-6 sm:top-6"
+              >
+                ← Back to Station
+              </button>
+            </div>
           )}
 
           {uvSenseOpen && (
@@ -1427,7 +1529,7 @@ export default function Home() {
         }`}
       >
         <Preloader
-          sceneSrc="/loader-scenes/slinky-grid.html?v=responsive-mobile-scroll-12&look=sheen&skipLoader=1"
+          sceneSrc="/loader-scenes/slinky-grid.html?v=crisp-mobile-video-13&look=sheen&skipLoader=1"
           canExit={assetsReady}
           onExitStart={() => {
             setPreloaderExiting(true);
@@ -1438,8 +1540,8 @@ export default function Home() {
           projectFilter={projectFilter}
           effectStrength={gridEffectStrength}
           glassRects={glassButtonRects}
-          projectOpen={Boolean(gridProject || uvSenseOpen)}
-          videosPaused={gridVideosPaused || Boolean(gridProject || uvSenseOpen)}
+          projectOpen={Boolean(gridProject || uvSenseOpen || stationDesktopOpen)}
+          videosPaused={gridVideosPaused || Boolean(gridProject || uvSenseOpen || stationDesktopOpen)}
         />
       </div>
     </main>

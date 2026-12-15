@@ -602,7 +602,7 @@
     const fullPlaybackProjectIndex=2;
     const compactPlayback=matchMedia('(max-width: 768px), (pointer: coarse)').matches;
     const lightweightGallery=homepageSheen&&compactPlayback;
-    const pixelRatioLimit=homepageSheen?(lightweightGallery?1.25:2):1.5;
+    const pixelRatioLimit=homepageSheen?2:1.5;
     if(!homepageSheen){
       for(const index of [0,3,6,8,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,28])textureUrls[index]=textureUrls[index].replace('/videos/','/videos/grid-preview/');
     }
@@ -775,7 +775,7 @@
     function sizeVideoCanvas(surface){
       const {video,canvas}=surface;
       if(!homepageSheen||!video.videoWidth||!video.videoHeight)return;
-      const maxTextureEdge=lightweightGallery?640:1280;
+      const maxTextureEdge=1280;
       const scale=Math.min(1,maxTextureEdge/Math.max(video.videoWidth,video.videoHeight));
       canvas.width=Math.max(1,Math.round(video.videoWidth*scale));
       canvas.height=Math.max(1,Math.round(video.videoHeight*scale));

@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Station · Split-flap animation</title>
+<style>
+  :root { color-scheme: light; font-family: system-ui, sans-serif; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100svh; display: grid; place-items: center; background: #d4d4d2; color: #111; }
+  main { width: min(100%, 640px); padding: clamp(12px, 4vw, 40px); }
+  canvas { display: block; width: 100%; height: auto; background: #ffc943; border-radius: 16px; }
+  .controls { display: flex; justify-content: center; gap: 8px; margin-top: 12px; }
+  button { border: 1px solid #111; border-radius: 999px; background: #111; color: #fff; font: 600 14px system-ui; min-height: 44px; padding: 0 18px; cursor: pointer; }
+  button:focus-visible { outline: 3px solid #1959c6; outline-offset: 3px; }
+</style>
+</head>
+<body>
+<main>
+  <canvas width="800" height="1000" role="img" aria-label="In “station”, the dot of the i and the o become the two circles of the split-flap logo, which flips open into two cards."></canvas>
+  <div class="controls">
+    <button id="play" type="button">Pause</button>
+    <button id="replay" type="button">Replay</button>
+  </div>
+</main>
+<script>
+  const canvas = document.querySelector('canvas');
+  const ctx = canvas.getContext('2d');
+  const play = document.querySelector('#play');
+  const replay = document.querySelector('#replay');
+  const duration = 4700;
+  const ink = '#111111';
+  const yellow = '#ffc943';
+  const blue = '#327ce8';
+  const orange = '#fa5227';
+  const paper = '#dededb';
+  const font = 'system-ui, sans-serif';
+  const titleFont = '900 100px ' + font;
+  let elapsed = 0;
+  let lastFrame = null;
+  let animationFrame = null;
+
+  const clamp = n => Math.max(0, Math.min(1, n));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  function progress(time, start, end) {
+    const t = clamp((time - start) / (end - start));
+    return t * t * (3 - 2 * t);
+  }
+  const raw = (time, start, end) => clamp((time - start) / (end - start));
+  const bump = (time, start, end) => Math.sin(Math.PI * raw(time, start, end));
+  // Eases past the end and settles back.
+  function backOut(t) { const s = 1.7; t -= 1; return 1 + t * t * ((s + 1) * t + s); }
+  // A damped spring: overshoots a little, wobbles, settles at 1.
+  function spring(t) { return t <= 0 ? 0 : t >= 1 ? 1 : 1 - Math.exp(-6 * t) * Math.cos(11 * t); }
+  function mix(from, to, t) {
+    const a = Number.parseInt(from.slice(1), 16);
+    const b = Number.parseInt(to.slice(1), 16);
+    const channel = shift => Math.round(lerp((a >> shift) & 255, (b >> shift) & 255, t));
+    return 'rgb(' + [channel(16), channel(8), channel(0)].join(',') + ')';
+  }
+  function label(value, x, y, size, weight = 700, color = ink, family = font) {
+    ctx.fillStyle = color;
+    ctx.font = weight + ' ' + size + 'px ' + family;
+    ctx.textBaseline = 'middle';
+    ctx.fillText(value, x, y);
+  }
+  function shape(points, radius) {
+    const path = new Path2D();
+    path.moveTo((points[0][0] + points[3][0]) / 2, (points[0][1] + points[3][1]) / 2);
+    points.forEach(([x, y], index) => path.arcTo(x, y, ...points[(index + 1) % 4], radius));
+    path.closePath();
+    return path;
+  }
+  function ellipse(x, y, rx, ry, color) {
+    ctx.beginPath();
+    ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+    ctx.fillStyle = color;
+    ctx.fill();
+  }
+
+  // Dotless i, so the dot can be drawn (and animated) on its own.
+  const word = 'statıon';
+  const letterSpacing = -3;
+  ctx.font = titleFont;
+  const letterWidths = [...word].map(letter => ctx.measureText(letter).width);
+  const wordWidth = letterWidths.reduce((sum, width) => sum + width, 0) + letterSpacing * (word.length - 1);
+  const positions = letterWidths.map((_, index) => (1000 - wordWidth) / 2 +
+    letterWidths.slice(0, index).reduce((sum, width) => sum + width + letterSpacing, 0));
+  ctx.textBaseline = 'middle';
+  const oMetrics = ctx.measureText('o');
+  const oCenter = positions[5] + (oMetrics.actualBoundingBoxRight - oMetrics.actualBoundingBoxLeft) / 2;
+  const oMiddle = 300 + (oMetrics.actualBoundingBoxDescent - oMetrics.actualBoundingBoxAscent) / 2;
+  const oStroke = 22;
+  const oRadiusX = (oMetrics.actualBoundingBoxLeft + oMetrics.actualBoundingBoxRight - oStroke) / 2;
+  const oRadiusY = (oMetrics.actualBoundingBoxAscent + oMetrics.actualBoundingBoxDescent - oStroke) / 2;
+
+  // Geometry of the dot on the i.
+  ctx.textBaseline = 'middle';
+  const stemMetrics = ctx.measureText('ı');
+  const fullMetrics = ctx.measureText('i');
+  const stemWidth = stemMetrics.actualBoundingBoxLeft + stemMetrics.actualBoundingBoxRight;
+  const stemX = positions[4] + (stemMetrics.actualBoundingBoxRight - stemMetrics.actualBoundingBoxLeft) / 2;
+  const dotRadius = stemWidth / 2 + 1;
+  const dotY = 300 - fullMetrics.actualBoundingBoxAscent + dotRadius;
+
+  // Where the two logo circles sit on the flaps.
+  const topCircle = [464, 255];
+  const bottomCircle = [537, 346];
+
+  function drawWord(time) {
+    const move = backOut(raw(time, 650, 1400));
+    const shrink = progress(time, 650, 1300);
+    // Matches the flaps materializing: the circles go from ink to yellow cut-outs.
+    const settle = progress(time, 1000, 1400);
+    const handOff = 1 - progress(time, 1450, 1550);
+
+    // Everything except the dot and the O simply fades away.
+    ctx.save();
+    ctx.globalAlpha = 1 - progress(time, 620, 950);
+    [...word].forEach((letter, index) => {
+      if (index !== 5) label(letter, positions[index], 300, 100, 900);
+    });
+    ctx.restore();
+    if (handOff <= 0) return;
+
+    // The dot of the i glides into the top flap's circle.
+    ctx.save();
+    ctx.globalAlpha = handOff;
+    const r = lerp(dotRadius, 14, move);
+    // A little hop before it goes.
+    const hop = 22 * bump(time, 420, 680);
+    ellipse(lerp(stemX, topCircle[0], move), lerp(dotY, topCircle[1], move) - hop, r, r, mix(ink, yellow, settle));
+    ctx.restore();
+
+    // The O: the glyph hands over to a matching ring, which closes into a dot
+    // and drops into the bottom flap's circle.
+    ctx.save();
+    ctx.globalAlpha = 1 - progress(time, 650, 800);
+    label('o', positions[5], 300, 100, 900);
+    ctx.restore();
+    if (time < 650) return;
+    ctx.save();
+    ctx.globalAlpha = progress(time, 650, 800) * handOff;
+    ctx.beginPath();
+    ctx.ellipse(lerp(oCenter, bottomCircle[0], move), lerp(oMiddle, bottomCircle[1], move),
+      lerp(oRadiusX, 7, shrink), lerp(oRadiusY, 7, shrink), 0, 0, Math.PI * 2);
+    ctx.lineWidth = lerp(oStroke, 14, shrink);
+    ctx.strokeStyle = mix(ink, yellow, settle);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawFlap(top, time) {
+    const appear = progress(time, 1000, 1200);
+    const pop = spring(raw(time, 1000, 1400));
+    // Springy expansion into the cards (overshoots, then settles).
+    const grow = spring(raw(time, 2450, 3250));
+    const gap = lerp(5, 10, grow);
+    const hinge = top ? 300 - gap : 300 + gap;
+    const halfWidth = lerp(110, 289, grow);
+    const height = lerp(90, 159, grow);
+    const notch = lerp(43, 48, grow);
+    const x = 500 - halfWidth;
+    const right = 500 + halfWidth;
+    const corners = top
+      ? [[x + notch,-height],[right,-height],[right,0],[x,0]]
+      : [[x,0],[right,0],[right-notch,height],[x,height]];
+    const outline = shape(corners, lerp(9, 17, Math.min(1, grow)));
+
+    // Jacob's ladder: each flap tumbles twice, the second time on its other edge,
+    // and the flips ripple from top to bottom. Each tumble shows a new face.
+    const flips = top ? [[1750, 1980], [2010, 2240]] : [[1860, 2090], [2120, 2350]];
+    const faces = top ? [ink, orange, blue] : [ink, blue, paper];
+    let stage = 0;
+    let face = 1;
+    let turning = false;
+    let outerPivot = false;
+    let squash = 0;
+    flips.forEach(([start, end], index) => {
+      if (time < start) return;
+      const fall = raw(time, start, end);
+      const eased = fall * fall; // accelerates like a falling tile
+      if (fall < 1) {
+        face = Math.cos(Math.PI * eased);
+        stage = eased < .5 ? index : index + 1;
+        turning = true;
+        outerPivot = index === 1;
+      } else {
+        stage = index + 1;
+        // The clack: a quick squash when the tile lands.
+        squash = Math.max(squash, .14 * bump(time, end, end + 150));
+        if (time < end + 150) outerPivot = index === 1;
+      }
+    });
+
+    const pivot = outerPivot ? (top ? hinge - height : hinge + height) : hinge;
+    ctx.save();
+    ctx.globalAlpha = appear;
+    ctx.translate(500, pivot);
+    ctx.scale(lerp(.55, 1, pop), lerp(.55, 1, pop) * Math.max(.02, Math.abs(face)) * (1 - squash));
+    ctx.translate(-500, hinge - pivot);
+    ctx.fillStyle = faces[stage];
+    ctx.fill(outline);
+    if (stage === 0 && time >= 1450) {
+      // The circles stay negative space in the logo.
+      ellipse(top ? 464 : 537, top ? -40 : 41, 14, 14, yellow);
+    }
+    if (turning) {
+      ctx.save();
+      ctx.globalAlpha = .5 * (1 - Math.abs(face));
+      ctx.fillStyle = ink;
+      ctx.fill(outline);
+      ctx.restore();
+    }
+    ctx.save();
+    ctx.clip(outline);
+    const line = (index, ...args) => {
+      const t = progress(time, 2900 + index * 90, 3200 + index * 90);
+      if (t === 0) return;
+      ctx.save();
+      ctx.globalAlpha = t;
+      ctx.translate(0, (1 - t) * 16);
+      label(...args);
+      ctx.restore();
+    };
+    if (top) {
+      line(0, 'FROM YOUR NETWORK', 278, -111, 16, 700, ink, 'monospace');
+      line(1, 'AI response rater', 278, -69, 36, 850);
+      line(2, 'Shared by Maya Chen', 278, -33, 18, 600);
+      line(3, '$32–45/hr', 630, -38, 20, 700, ink, 'monospace');
+    } else {
+      line(2, 'WARM INTRO', 244, 39, 16, 700, ink, 'monospace');
+      line(3, 'Meet Alex at Field Labs', 244, 83, 34, 850);
+      line(4, 'Via Sam Rivera', 244, 124, 18, 600);
+      line(5, '↗', 694, 92, 35, 750);
+    }
+    ctx.restore();
+    ctx.restore();
+  }
+
+  function render(time) {
+    ctx.fillStyle = yellow;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    // A punch when the logo lands.
+    const punch = 1 + .07 * bump(time, 1400, 1640);
+    ctx.save();
+    // Frame the 1000x600 scene in the 4:5 (800x1000) canvas, centered and scaled up.
+    ctx.translate(canvas.width / 2, canvas.height / 2);
+    ctx.scale(1.15 * punch, 1.15 * punch);
+    ctx.translate(-500, -300);
+    drawFlap(true, time);
+    drawFlap(false, time);
+    drawWord(time);
+    ctx.restore();
+  }
+  function update(now) {
+    if (lastFrame !== null) elapsed = Math.min(duration, elapsed + now - lastFrame);
+    lastFrame = now;
+    render(elapsed);
+    animationFrame = elapsed < duration ? requestAnimationFrame(update) : null;
+    if (animationFrame === null) play.textContent = 'Play';
+  }
+  function start() {
+    if (animationFrame !== null) return;
+    if (elapsed >= duration) elapsed = 0;
+    lastFrame = null;
+    play.textContent = 'Pause';
+    animationFrame = requestAnimationFrame(update);
+  }
+  function pause() {
+    if (animationFrame !== null) cancelAnimationFrame(animationFrame);
+    animationFrame = null;
+    play.textContent = 'Play';
+  }
+  play.addEventListener('click', () => animationFrame === null ? start() : pause());
+  replay.addEventListener('click', () => {
+    pause();
+    elapsed = 0;
+    render(elapsed);
+    start();
+  });
+  render(0);
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    play.textContent = 'Play';
+  } else {
+    start();
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>station · Home</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100svh; display: grid; place-items: center; background: #d4d4d2; padding: 24px 12px; }
+  .phone { width: min(410px, 100%); border: 10px solid #111; border-radius: 56px; overflow: hidden; background: #111; box-shadow: 0 30px 60px -20px rgba(0,0,0,.35); }
+  .screen { position: relative; width: 100%; height: 844px; border-radius: 46px; overflow: hidden; background: #d8d8d8; color: #111; font-family: system-ui, sans-serif; }
+
+  /* views */
+  .view { position: absolute; inset: 0; padding: 56px 20px 120px; overflow-y: auto; display: none; flex-direction: column; scrollbar-width: none; }
+  .view::-webkit-scrollbar { display: none; }
+  .view.on { display: flex; animation: in .22s ease-out; }
+  .view.push.on { animation: slide .26s cubic-bezier(.2,.8,.2,1); }
+  @keyframes in { from { opacity: 0; } }
+  @keyframes slide { from { transform: translateX(40px); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .view.on, .view.push.on { animation: none; } }
+
+  button { font: inherit; color: inherit; }
+  .tap { cursor: pointer; }
+  .tap:active { transform: scale(.98); }
+
+  /* header */
+  .me { display: flex; align-items: center; gap: 12px; border: 0; background: none; padding: 0; cursor: pointer; }
+  .me-av { width: 44px; height: 44px; border-radius: 50%; background: #111; color: #f7c934; display: grid; place-items: center; font-weight: 850; font-size: 16px; }
+  .me b { font-size: 21px; font-weight: 850; letter-spacing: -0.5px; }
+  .iconbtn { width: 44px; height: 44px; border-radius: 50%; border: 0; background: #111; display: grid; place-items: center; cursor: pointer; position: relative; flex-shrink: 0; }
+  .badge { position: absolute; top: 9px; right: 10px; width: 9px; height: 9px; border-radius: 50%; background: #f2522a; border: 2px solid #111; }
+
+  .h1 { margin: 18px 0 0; font-size: 44px; font-weight: 850; letter-spacing: -1.6px; line-height: 1; }
+  .lede { margin: 8px 0 0; font-family: ui-monospace, monospace; font-size: 14px; font-weight: 700; }
+  .h2 { margin: 0; font-size: 24px; font-weight: 850; letter-spacing: -0.6px; line-height: 1.1; }
+  .viewall { display: inline-flex; align-items: center; gap: 4px; border: 0; background: none; padding: 0; cursor: pointer; font-size: 16px; font-weight: 600; }
+
+  /* network strip */
+  .strip { display: flex; align-items: center; gap: 12px; margin-top: 16px; padding: 4px 0; border: 0; background: none; text-align: left; cursor: pointer; }
+  .stack { display: flex; flex-shrink: 0; }
+  .stack span { width: 38px; height: 38px; border-radius: 50%; border: 3px solid #d8d8d8; display: grid; place-items: center; font-size: 11px; font-weight: 850; margin-left: -10px; }
+  .stack span:first-child { margin-left: 0; }
+  .stxt { flex: 1; font-size: 14px; font-weight: 600; line-height: 1.25; }
+  .stxt b { font-weight: 850; }
+
+  /* split-flap cards */
+  .rows { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+  .card { position: relative; height: 120px; padding: 18px 20px; display: flex; flex-direction: column; justify-content: center; border: 0; background: none; text-align: left; cursor: pointer; width: 100%; }
+  .card > *:not(.flap) { position: relative; }
+  .card.cut-tl { padding-left: 56px; }
+  .card.cut-br { padding-right: 60px; }
+  .card.big { height: 168px; }
+  .card.big.cut-tl { padding-left: 70px; }
+  .flap { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .label { font-family: ui-monospace, monospace; font-size: 11px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; }
+  .title { font-size: 25px; font-weight: 850; letter-spacing: -0.5px; line-height: 1.1; margin-top: 8px; white-space: nowrap; }
+  .big .title { font-size: 30px; white-space: normal; }
+  .line { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 6px; gap: 10px; }
+  .sub { font-size: 14px; font-weight: 600; white-space: nowrap; }
+  .pay { font-family: ui-monospace, monospace; font-size: 15px; font-weight: 700; white-space: nowrap; }
+  .arr { font-size: 26px; font-weight: 750; line-height: .9; }
+
+  /* gig rows */
+  .gigs { display: flex; flex-direction: column; margin-top: 8px; }
+  .gig { display: flex; align-items: center; gap: 14px; padding: 11px 4px 11px 0; border: 0; background: none; text-align: left; cursor: pointer; width: 100%; border-radius: 14px; }
+  .gig:hover { background: #cfcfcf; }
+  .ico { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0; }
+  .ico svg { width: 26px; height: 26px; fill: none; stroke: #111; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+  .txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .txt b { font-size: 17px; font-weight: 850; letter-spacing: -0.3px; }
+  .txt span { font-size: 14px; font-weight: 600; }
+  .txt em { font-style: normal; font-family: ui-monospace, monospace; font-weight: 700; }
+  .empty { font-size: 15px; font-weight: 600; padding: 24px 0; }
+
+  /* chips */
+  .chips { display: flex; gap: 8px; margin-top: 18px; flex-wrap: wrap; }
+  .chip { height: 36px; padding: 0 16px; border-radius: 999px; border: 2px solid #111; background: transparent; font-size: 14px; font-weight: 700; cursor: pointer; }
+  .chip[aria-pressed="true"] { background: #111; color: #fff; }
+
+  /* people */
+  .person { display: flex; align-items: center; gap: 14px; padding: 11px 0; }
+  .av { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-size: 14px; font-weight: 850; flex-shrink: 0; }
+  .follow { height: 36px; min-width: 96px; padding: 0 14px; border-radius: 999px; border: 2px solid #111; background: #111; color: #fff; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .follow[aria-pressed="true"] { background: transparent; color: #111; }
+
+  /* back bar */
+  .bar { display: flex; align-items: center; gap: 12px; }
+  .bar .t { font-family: ui-monospace, monospace; font-size: 13px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; }
+
+  /* detail */
+  .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 18px; margin-top: 22px; }
+  .facts .k { font-family: ui-monospace, monospace; font-size: 11px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; }
+  .facts .v { font-size: 18px; font-weight: 850; margin-top: 4px; }
+  .about { font-size: 16px; font-weight: 500; line-height: 1.45; margin: 22px 0 0; }
+  .tags { display: flex; gap: 6px; margin-top: 14px; flex-wrap: wrap; }
+  .tag { font-family: ui-monospace, monospace; font-size: 12px; font-weight: 700; padding: 5px 11px; border-radius: 999px; background: #111; color: #fff; }
+  .by { display: flex; align-items: center; gap: 12px; margin-top: 22px; font-size: 15px; font-weight: 600; }
+  .actions { position: absolute; left: 20px; right: 20px; bottom: 112px; display: flex; gap: 10px; }
+  .primary { flex: 1; height: 56px; border-radius: 999px; border: 0; background: #111; color: #fff; font-size: 17px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 10px; }
+  .primary[disabled] { background: #2f6fe0; color: #111; cursor: default; }
+  .round { width: 56px; height: 56px; border-radius: 50%; border: 2px solid #111; background: transparent; display: grid; place-items: center; cursor: pointer; }
+  .round[aria-pressed="true"] { background: #f7c934; border-color: #f7c934; }
+
+  /* intro route */
+  .route { margin-top: 24px; display: flex; flex-direction: column; }
+  .stop { display: flex; align-items: center; gap: 14px; position: relative; padding: 8px 0; }
+  .stop .pin { width: 26px; height: 26px; border-radius: 50%; border: 5px solid #111; flex-shrink: 0; z-index: 1; }
+  .stop:not(:last-child)::after { content: ''; position: absolute; left: 11px; top: 30px; height: calc(100% - 14px); width: 4px; background: #111; }
+  .stop b { font-size: 17px; font-weight: 850; display: block; }
+  .stop span { font-size: 13px; font-weight: 600; font-family: ui-monospace, monospace; }
+  .msg { width: 100%; margin-top: 20px; min-height: 104px; resize: none; border: 2px solid #111; border-radius: 18px; background: transparent; padding: 14px; font: 500 15px/1.45 system-ui, sans-serif; color: #111; }
+  .msg:focus { outline: 3px solid #1959c6; outline-offset: 2px; }
+
+  /* inbox + chat */
+  .thread { display: flex; align-items: center; gap: 14px; padding: 12px 0; border: 0; background: none; text-align: left; cursor: pointer; width: 100%; }
+  .thread .txt span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 500; }
+  .thread.unread .txt span { font-weight: 800; }
+  .time { font-family: ui-monospace, monospace; font-size: 12px; font-weight: 700; align-self: flex-start; margin-top: 4px; }
+  .newdot { width: 10px; height: 10px; border-radius: 50%; background: #f2522a; }
+  .bubbles { display: flex; flex-direction: column; gap: 8px; margin-top: 20px; }
+  .bubble { max-width: 80%; padding: 11px 15px; border-radius: 20px; font-size: 15px; font-weight: 500; line-height: 1.4; }
+  .bubble.them { background: #c4c4c4; align-self: flex-start; border-bottom-left-radius: 6px; }
+  .bubble.me { background: #111; color: #fff; align-self: flex-end; border-bottom-right-radius: 6px; }
+  .compose { position: absolute; left: 20px; right: 20px; bottom: 112px; display: flex; gap: 8px; }
+  .compose input { flex: 1; height: 50px; border-radius: 999px; border: 2px solid #111; background: #d8d8d8; padding: 0 18px; font: 500 15px system-ui, sans-serif; color: #111; }
+  .compose input:focus { outline: 3px solid #1959c6; outline-offset: 2px; }
+
+  /* search */
+  .searchbox { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; height: 48px; border-radius: 999px; border: 2px solid #111; padding: 0 16px; }
+  .searchbox input { flex: 1; border: 0; background: transparent; font: 600 16px system-ui, sans-serif; color: #111; outline: none; min-width: 0; }
+
+  /* nav */
+  nav { position: absolute; left: 16px; right: 16px; bottom: 22px; height: 74px; border-radius: 37px; background: #111; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: center; z-index: 5; }
+  nav button { display: flex; flex-direction: column; align-items: center; gap: 4px; color: #fff; border: 0; background: none; cursor: pointer; font-size: 13px; font-weight: 600; position: relative; }
+  nav button[aria-current="page"] { font-weight: 800; }
+  nav button[aria-current="page"] .lbl { border-bottom: 3px solid #f7c934; padding-bottom: 1px; }
+  nav .dot { position: absolute; top: -2px; left: calc(50% + 8px); width: 8px; height: 8px; border-radius: 50%; background: #f2522a; }
+
+  .toast { position: absolute; left: 50%; bottom: 182px; transform: translate(-50%, 16px); background: #f7c934; color: #111; padding: 12px 18px; border-radius: 999px; font-size: 14px; font-weight: 800; white-space: nowrap; opacity: 0; pointer-events: none; transition: .22s; z-index: 6; }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  button:focus-visible, .card:focus-visible { outline: 3px solid #1959c6; outline-offset: 3px; }
+</style>
+</head>
+<body>
+<main class="phone">
+<div class="screen" id="screen">
+
+  <!-- ================= HOME ================= -->
+  <section class="view on" id="home" aria-label="Home">
+    <header style="display: flex; align-items: center; justify-content: space-between">
+      <button class="me" data-toast="Profile is coming soon" aria-label="Your profile, John Davis"><span class="me-av">JD</span><b>John Davis</b></button>
+      <div style="display: flex; gap: 10px">
+        <button class="iconbtn" data-go="search" aria-label="Search"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
+        <button class="iconbtn" data-tab="inbox" aria-label="Notifications, 1 new"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 21h4"/></svg><span class="badge"></span></button>
+      </div>
+    </header>
+
+    <button class="strip" data-tab="people">
+      <span class="stack"><span style="background: #2f6fe0">MC</span><span style="background: #c9963a">SR</span><span style="background: #f2522a">AL</span><span style="background: #9c9c9d">+3</span></span>
+      <span class="stxt"><b>6 people</b> in your network shared gigs this week</span>
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+    </button>
+
+    <h2 class="h2" style="margin-top: 24px">From your network</h2>
+    <div class="rows">
+      <button class="card cut-tl tap" data-gig="g1">
+        <svg class="flap" data-cut="tl" data-color="#2f6fe0" aria-hidden="true"><path/></svg>
+        <span class="label">Maya Chen shared a gig</span>
+        <span class="title">AI response rater</span>
+        <span class="line"><span class="sub">Field Labs · Remote</span><span class="pay">$32–45/hr</span></span>
+      </button>
+      <button class="card cut-br tap" data-go="intro">
+        <svg class="flap" data-cut="br" data-color="#f7c934" aria-hidden="true"><path/></svg>
+        <span class="label">Sam Rivera can intro you</span>
+        <span class="title">Alex at Field Labs</span>
+        <span class="line"><span class="sub">Hiring AI data trainers · 2 mutuals</span><span class="arr" aria-hidden="true">↗</span></span>
+      </button>
+    </div>
+
+    <div style="display: flex; justify-content: space-between; align-items: baseline; margin-top: 26px">
+      <h2 class="h2">More gigs</h2>
+      <button class="viewall" data-tab="gigs">View all <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+    <div class="gigs" id="homeGigs"></div>
+  </section>
+
+  <!-- ================= GIGS ================= -->
+  <section class="view" id="gigs" aria-label="Gigs">
+    <h1 class="h1" style="margin-top: 4px">Gigs</h1>
+    <p class="lede">Shared by people you follow</p>
+    <div class="chips" id="gigFilters">
+      <button class="chip" data-f="all" aria-pressed="true">All</button>
+      <button class="chip" data-f="Remote" aria-pressed="false">Remote</button>
+      <button class="chip" data-f="Hybrid" aria-pressed="false">Hybrid</button>
+      <button class="chip" data-f="saved" aria-pressed="false">Saved</button>
+    </div>
+    <div class="gigs" id="allGigs" style="margin-top: 14px"></div>
+  </section>
+
+  <!-- ================= PEOPLE ================= -->
+  <section class="view" id="people" aria-label="People">
+    <h1 class="h1" style="margin-top: 4px">People</h1>
+    <p class="lede" id="followCount"></p>
+    <div id="peopleList" style="margin-top: 14px"></div>
+  </section>
+
+  <!-- ================= INBOX ================= -->
+  <section class="view" id="inbox" aria-label="Inbox">
+    <h1 class="h1" style="margin-top: 4px">Inbox</h1>
+    <p class="lede" id="unreadCount"></p>
+    <div id="threads" style="margin-top: 14px"></div>
+  </section>
+
+  <!-- ================= GIG DETAIL ================= -->
+  <section class="view push" id="gig" aria-label="Gig details"></section>
+
+  <!-- ================= INTRO ================= -->
+  <section class="view push" id="intro" aria-label="Request an intro">
+    <div class="bar">
+      <button class="iconbtn" data-back aria-label="Back"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M11 6l-6 6 6 6"/></svg></button>
+      <span class="t">Warm intro</span>
+    </div>
+    <div class="rows" style="margin-top: 20px">
+      <div class="card cut-br big" style="cursor: default">
+        <svg class="flap" data-cut="br" data-color="#f7c934" aria-hidden="true"><path/></svg>
+        <span class="label">Sam Rivera can intro you</span>
+        <span class="title">Alex at Field Labs</span>
+        <span class="line"><span class="sub">Hiring lead · AI data team</span></span>
+      </div>
+    </div>
+    <div class="route" aria-label="Intro route">
+      <div class="stop"><span class="pin" style="background: #f7c934"></span><div><b>You</b><span>John Davis</span></div></div>
+      <div class="stop"><span class="pin" style="background: #2f6fe0"></span><div><b>Sam Rivera</b><span>Worked with you at Quill</span></div></div>
+      <div class="stop"><span class="pin" style="background: #f2522a"></span><div><b>Alex Lee</b><span>Hiring 4 trainers</span></div></div>
+    </div>
+    <label for="introMsg" class="label" style="display: block; margin-top: 22px">Note to Sam</label>
+    <textarea id="introMsg" class="msg" style="margin-top: 8px">Hi Sam, would you be up for introducing me to Alex? I've been doing LLM eval work for a year and would love to hear about the Field Labs project.</textarea>
+    <div class="actions">
+      <button class="primary" id="askIntro">Ask Sam for an intro <span aria-hidden="true">→</span></button>
+    </div>
+  </section>
+
+  <!-- ================= CHAT ================= -->
+  <section class="view push" id="chat" aria-label="Conversation"></section>
+
+  <!-- ================= SEARCH ================= -->
+  <section class="view push" id="search" aria-label="Search">
+    <div class="bar">
+      <button class="iconbtn" data-back aria-label="Back"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M11 6l-6 6 6 6"/></svg></button>
+      <label class="searchbox">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+        <input id="q" type="search" placeholder="Gigs, people, companies" aria-label="Search">
+      </label>
+    </div>
+    <div id="results" style="margin-top: 14px"></div>
+  </section>
+
+  <nav aria-label="Main">
+    <button data-tab="home" aria-current="page"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"><path d="M4 10.5L12 4l8 6.5V20h-5.5v-6h-5v6H4z"/></svg><span class="lbl">Home</span></button>
+    <button data-tab="gigs"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12.5l9 5 9-5M3 16.5l9 5 9-5"/></svg><span class="lbl">Gigs</span></button>
+    <button data-tab="people"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.5 3-5.5 6.5-5.5s6 2 6.5 5.5"/><path d="M15.5 4.8a3.5 3.5 0 0 1 0 6.4M18 14.8c2 .8 3.2 2.6 3.5 5.2"/></svg><span class="lbl">People</span></button>
+    <button data-tab="inbox"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6l8.5 7 8.5-7"/></svg><span class="lbl">Inbox</span><span class="dot" id="inboxDot"></span></button>
+  </nav>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+</main>
+
+<script>
+  // ---------- data ----------
+  const SYM = {
+    ne:  '<path d="M7 17L17 7M9 7h8v8"/>',
+    e:   '<path d="M4 12h15M13 6l6 6-6 6"/>',
+    n:   '<path d="M12 20V5M6 11l6-6 6 6"/>',
+    ast: '<path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"/>'
+  };
+  const gigs = [
+    { id: 'g1', title: 'AI response rater', co: 'Field Labs', where: 'Remote', pay: '$32–45/hr', hours: '10–20 hrs/wk', by: 'Maya Chen', byAv: 'MC', byC: '#2f6fe0', color: '#2f6fe0', sym: 'ne', tags: ['LLM', 'Eval'], starts: 'Jan 5',
+      about: 'Rate and compare chatbot answers for helpfulness and accuracy. Short tasks you can fit around other work, with weekly pay.' },
+    { id: 'g2', title: 'AI writing evaluator', co: 'Quill', where: 'Remote', pay: '$35/hr', hours: '15 hrs/wk', by: 'Priya Nair', byAv: 'PN', byC: '#f7c934', color: '#2f6fe0', sym: 'ne', tags: ['Writing', 'Eval'], starts: 'Dec 28',
+      about: 'Score long-form writing from new models against a style rubric and leave short notes on what to fix.' },
+    { id: 'g3', title: 'Model quality reviewer', co: 'Vela', where: 'Remote', pay: '$40/hr', hours: '20 hrs/wk', by: 'Jordan Okafor', byAv: 'JO', byC: '#2f6fe0', color: '#f2522a', sym: 'ast', tags: ['QA', 'LLM'], starts: 'Jan 12',
+      about: 'Review samples from each model release, flag regressions and write clear bug reports for the research team.' },
+    { id: 'g4', title: 'Code eval specialist', co: 'Northwind', where: 'Hybrid', pay: '$50/hr', hours: '20–30 hrs/wk', by: 'Lena Ruiz', byAv: 'LR', byC: '#9c9c9d', color: '#c9963a', sym: 'e', tags: ['Python', 'Code'], starts: 'Jan 8',
+      about: 'Check model-written code for correctness and style, and write test cases that catch tricky failures.' },
+    { id: 'g5', title: 'Safety evaluator', co: 'Field Labs', where: 'Remote', pay: '$38–50/hr', hours: '10 hrs/wk', by: 'Sam Rivera', byAv: 'SR', byC: '#c9963a', color: '#f7c934', sym: 'n', tags: ['Safety', 'Policy'], starts: 'Jan 15',
+      about: 'Probe models for unsafe answers against a written policy and label each case with a severity.' },
+    { id: 'g6', title: 'Multilingual rater', co: 'Quill', where: 'Remote', pay: '$30/hr', hours: 'Flexible', by: 'Priya Nair', byAv: 'PN', byC: '#f7c934', color: '#9c9c9d', sym: 'ast', tags: ['Spanish', 'Eval'], starts: 'Anytime',
+      about: 'Rate model answers in Spanish for fluency and accuracy. Native or near-native speakers only.' }
+  ];
+  const people = [
+    { name: 'Maya Chen', role: 'AI Data Trainer · Field Labs', av: 'MC', c: '#2f6fe0', following: true },
+    { name: 'Sam Rivera', role: 'Recruiter · Field Labs', av: 'SR', c: '#c9963a', following: true },
+    { name: 'Alex Lee', role: 'Hiring lead · Field Labs', av: 'AL', c: '#f2522a', following: false },
+    { name: 'Priya Nair', role: 'RLHF Lead · Quill', av: 'PN', c: '#f7c934', following: true },
+    { name: 'Jordan Okafor', role: 'Annotation · Vela', av: 'JO', c: '#2f6fe0', following: false },
+    { name: 'Lena Ruiz', role: 'Eval Engineer · Northwind', av: 'LR', c: '#9c9c9d', following: false }
+  ];
+  const threads = [
+    { id: 't1', name: 'Sam Rivera', av: 'SR', c: '#c9963a', time: '9:12', unread: true,
+      msgs: [['them', 'Saw you’re looking at Field Labs!'], ['them', 'Happy to intro you to Alex, just send me a quick note.']] },
+    { id: 't2', name: 'Maya Chen', av: 'MC', c: '#2f6fe0', time: 'Mon', unread: false,
+      msgs: [['them', 'Shared the rater gig with you, the team is great.'], ['me', 'Thanks Maya, applying today.']] },
+    { id: 't3', name: 'Field Labs', av: 'FL', c: '#f2522a', time: 'Sun', unread: false,
+      msgs: [['them', 'Thanks for your interest in Field Labs. We’ll be in touch about next steps.']] }
+  ];
+  const saved = new Set();
+  const applied = new Set();
+  let introSent = false;
+
+  // ---------- helpers ----------
+  const $ = s => document.querySelector(s);
+  const chev = '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>';
+  const back = '<button class="iconbtn" data-back aria-label="Back"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M11 6l-6 6 6 6"/></svg></button>';
+  const ico = (bg, sym) => `<span class="ico" style="background: ${bg}"><svg viewBox="0 0 24 24" aria-hidden="true">${SYM[sym]}</svg></span>`;
+  const gigRow = g => `<button class="gig" data-gig="${g.id}">${ico(g.color, g.sym)}<span class="txt"><b>${g.title}</b><span>${g.where} · <em>${g.pay}</em></span></span>${applied.has(g.id) ? '<span class="tag" style="background:#2f6fe0;color:#111">Applied</span>' : chev}</button>`;
+
+  let toastTimer;
+  function toast(text) {
+    const t = $('#toast'); t.textContent = text; t.classList.add('show');
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 1800);
+  }
+
+  // ---------- renderers ----------
+  function renderHome() { $('#homeGigs').innerHTML = ['g2', 'g3', 'g4'].map(id => gigRow(gigs.find(g => g.id === id))).join(''); }
+  let filter = 'all';
+  function renderGigs() {
+    const list = gigs.filter(g => filter === 'all' || (filter === 'saved' ? saved.has(g.id) : g.where === filter));
+    $('#allGigs').innerHTML = list.length ? list.map(gigRow).join('') : '<p class="empty">Nothing saved yet. Tap the bookmark on a gig to keep it here.</p>';
+    document.querySelectorAll('#gigFilters .chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.f === filter));
+  }
+  function renderPeople() {
+    $('#followCount').textContent = 'Following ' + people.filter(p => p.following).length + ' of ' + people.length;
+    $('#peopleList').innerHTML = people.map((p, i) => `
+      <div class="person"><span class="av" style="background: ${p.c}">${p.av}</span>
+        <span class="txt"><b>${p.name}</b><span>${p.role}</span></span>
+        <button class="follow" data-follow="${i}" aria-pressed="${p.following}">${p.following ? 'Following' : 'Follow'}</button></div>`).join('');
+  }
+  function renderInbox() {
+    const n = threads.filter(t => t.unread).length;
+    $('#unreadCount').textContent = n ? n + ' unread' : 'All caught up';
+    $('#inboxDot').style.display = n ? '' : 'none';
+    document.querySelectorAll('.badge').forEach(b => b.style.display = n ? '' : 'none');
+    $('#threads').innerHTML = threads.map(t => `
+      <button class="thread${t.unread ? ' unread' : ''}" data-thread="${t.id}"><span class="av" style="background: ${t.c}">${t.av}</span>
+        <span class="txt"><b>${t.name}</b><span>${t.msgs[t.msgs.length - 1][0] === 'me' ? 'You: ' : ''}${t.msgs[t.msgs.length - 1][1]}</span></span>
+        ${t.unread ? '<span class="newdot" aria-label="Unread"></span>' : ''}<span class="time">${t.time}</span></button>`).join('');
+  }
+  function renderGig(id) {
+    const g = gigs.find(x => x.id === id);
+    $('#gig').innerHTML = `
+      <div class="bar">${back}<span class="t">${g.co}</span></div>
+      <div class="rows" style="margin-top: 20px">
+        <div class="card cut-tl big" style="cursor: default">
+          <svg class="flap" data-cut="tl" data-color="${g.color}" aria-hidden="true"><path/></svg>
+          <span class="label">${g.co} · ${g.where}</span>
+          <span class="title">${g.title}</span>
+          <span class="line"><span class="sub">${g.hours}</span><span class="pay">${g.pay}</span></span>
+        </div>
+      </div>
+      <div class="by"><span class="av" style="background: ${g.byC}; width: 36px; height: 36px; font-size: 12px">${g.byAv}</span><span>Shared by <b style="font-weight: 850">${g.by}</b></span></div>
+      <p class="about">${g.about}</p>
+      <div class="facts">
+        <div><div class="k">Pay</div><div class="v">${g.pay}</div></div>
+        <div><div class="k">Hours</div><div class="v">${g.hours}</div></div>
+        <div><div class="k">Where</div><div class="v">${g.where}</div></div>
+        <div><div class="k">Starts</div><div class="v">${g.starts}</div></div>
+      </div>
+      <div class="tags">${g.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>
+      <div class="actions">
+        <button class="round" id="saveBtn" aria-pressed="${saved.has(id)}" aria-label="Save gig"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.4" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button>
+        <button class="primary" id="applyBtn" ${applied.has(id) ? 'disabled' : ''}>${applied.has(id) ? 'Applied ✓' : 'Apply now <span aria-hidden="true">→</span>'}</button>
+      </div>`;
+    $('#saveBtn').onclick = e => {
+      saved.has(id) ? saved.delete(id) : saved.add(id);
+      e.currentTarget.setAttribute('aria-pressed', saved.has(id));
+      toast(saved.has(id) ? 'Saved to your gigs' : 'Removed from saved');
+    };
+    $('#applyBtn').onclick = e => {
+      applied.add(id); e.currentTarget.disabled = true; e.currentTarget.textContent = 'Applied ✓';
+      toast('Application sent to ' + g.co); renderHome(); renderGigs();
+    };
+  }
+  function renderChat(id) {
+    const t = threads.find(x => x.id === id); t.unread = false; renderInbox();
+    $('#chat').innerHTML = `
+      <div class="bar">${back}<span class="av" style="background: ${t.c}; width: 40px; height: 40px; font-size: 13px">${t.av}</span><b style="font-size: 19px; font-weight: 850">${t.name}</b></div>
+      <div class="bubbles" id="bubbles">${t.msgs.map(([w, m]) => `<div class="bubble ${w}">${m}</div>`).join('')}</div>
+      <form class="compose" id="compose"><input id="say" placeholder="Message ${t.name.split(' ')[0]}" aria-label="Message" autocomplete="off"><button class="iconbtn" style="width: 50px; height: 50px" aria-label="Send"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>`;
+    $('#compose').onsubmit = e => {
+      e.preventDefault(); const v = $('#say').value.trim(); if (!v) return;
+      t.msgs.push(['me', v]); $('#say').value = '';
+      $('#bubbles').insertAdjacentHTML('beforeend', `<div class="bubble me">${v.replace(/</g, '&lt;')}</div>`);
+      t.time = 'Now'; renderInbox();
+    };
+  }
+  function renderResults(q) {
+    q = q.trim().toLowerCase();
+    if (!q) { $('#results').innerHTML = '<p class="lede" style="margin-top: 6px">Try “eval”, “Field Labs” or “Maya”</p>'; return; }
+    const gs = gigs.filter(g => (g.title + ' ' + g.co + ' ' + g.tags.join(' ')).toLowerCase().includes(q));
+    const ps = people.filter(p => (p.name + ' ' + p.role).toLowerCase().includes(q));
+    $('#results').innerHTML =
+      (gs.length ? '<div class="label" style="margin-top: 8px">Gigs</div><div class="gigs">' + gs.map(gigRow).join('') + '</div>' : '') +
+      (ps.length ? '<div class="label" style="margin-top: 16px">People</div>' + ps.map(p => `<div class="person"><span class="av" style="background: ${p.c}">${p.av}</span><span class="txt"><b>${p.name}</b><span>${p.role}</span></span></div>`).join('') : '') +
+      (!gs.length && !ps.length ? '<p class="empty">No matches for “' + q.replace(/</g, '&lt;') + '”</p>' : '');
+  }
+
+  // ---------- navigation ----------
+  let stack = ['home'];
+  function show(id) {
+    document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === id));
+    const tab = stack[0];
+    document.querySelectorAll('nav button').forEach(b => b.toggleAttribute('aria-current', b.dataset.tab === tab));
+    document.querySelectorAll('nav button[aria-current]').forEach(b => b.setAttribute('aria-current', 'page'));
+    const v = document.getElementById(id); v.scrollTop = 0;
+    requestAnimationFrame(drawFlaps);
+    if (id === 'search') { renderResults($('#q').value); setTimeout(() => $('#q').focus(), 50); }
+  }
+  function tab(id) { stack = [id]; show(id); }
+  function push(id) { stack.push(id); show(id); }
+  function pop() { if (stack.length > 1) stack.pop(); show(stack[stack.length - 1]); }
+
+  document.addEventListener('click', e => {
+    const el = e.target.closest('[data-tab],[data-go],[data-gig],[data-back],[data-thread],[data-follow],[data-f],[data-toast]');
+    if (!el) return;
+    if (el.dataset.tab) tab(el.dataset.tab);
+    else if (el.dataset.go) push(el.dataset.go);
+    else if (el.dataset.gig) { renderGig(el.dataset.gig); push('gig'); }
+    else if ('back' in el.dataset) pop();
+    else if (el.dataset.thread) { renderChat(el.dataset.thread); push('chat'); }
+    else if (el.dataset.follow) {
+      const p = people[+el.dataset.follow]; p.following = !p.following; renderPeople();
+      toast(p.following ? 'Following ' + p.name.split(' ')[0] : 'Unfollowed ' + p.name.split(' ')[0]);
+    }
+    else if (el.dataset.f) { filter = el.dataset.f; renderGigs(); }
+    else if (el.dataset.toast) toast(el.dataset.toast);
+  });
+  $('#q').addEventListener('input', e => renderResults(e.target.value));
+  $('#askIntro').onclick = e => {
+    if (introSent) return;
+    introSent = true; e.currentTarget.disabled = true; e.currentTarget.textContent = 'Sent to Sam ✓';
+    $('#introMsg').readOnly = true;
+    const t = threads[0]; t.msgs.push(['me', $('#introMsg').value]); t.time = 'Now'; renderInbox();
+    toast('Intro request sent');
+  };
+
+  // ---------- split-flap shapes ----------
+  function roundedPath(points, radius) {
+    const n = points.length;
+    const start = [(points[0][0] + points[n - 1][0]) / 2, (points[0][1] + points[n - 1][1]) / 2];
+    let d = 'M' + start.join(' ');
+    points.forEach((p, i) => {
+      const prev = points[(i - 1 + n) % n], next = points[(i + 1) % n];
+      const v1 = [prev[0] - p[0], prev[1] - p[1]], v2 = [next[0] - p[0], next[1] - p[1]];
+      const l1 = Math.hypot(...v1), l2 = Math.hypot(...v2);
+      const angle = Math.acos((v1[0] * v2[0] + v1[1] * v2[1]) / (l1 * l2));
+      const t = radius / Math.tan(angle / 2);
+      const a = [p[0] + v1[0] / l1 * t, p[1] + v1[1] / l1 * t];
+      const b = [p[0] + v2[0] / l2 * t, p[1] + v2[1] / l2 * t];
+      const sweep = (v1[0] * v2[1] - v1[1] * v2[0]) < 0 ? 1 : 0;
+      d += ' L' + a.join(' ') + ' A' + radius + ' ' + radius + ' 0 0 ' + sweep + ' ' + b.join(' ');
+    });
+    return d + ' Z';
+  }
+  function drawFlaps() {
+    document.querySelectorAll('.view.on .flap').forEach(svg => {
+      const w = svg.clientWidth, h = svg.clientHeight;
+      if (!w) return;
+      svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+      const notch = Math.round(h * 48 / 159);
+      const pts = svg.dataset.cut === 'tl'
+        ? [[notch, 0], [w, 0], [w, h], [0, h]]
+        : [[0, 0], [w, 0], [w - notch, h], [0, h]];
+      const path = svg.querySelector('path');
+      path.setAttribute('d', roundedPath(pts, 17));
+      path.setAttribute('fill', svg.dataset.color);
+    });
+  }
+
+  renderHome(); renderGigs(); renderPeople(); renderInbox();
+  drawFlaps();
+  new ResizeObserver(drawFlaps).observe($('#screen'));
+</script>
+</body>
+</html>
