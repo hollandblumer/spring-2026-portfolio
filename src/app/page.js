@@ -41,9 +41,8 @@ const FILTER_PROJECT_INDICES = {
     33,
     3,
     8,
-    6,
   ],
-  "creative-coding": [23, 29, 0, 2, 26, 3, 6, 7, 5, 31],
+  "creative-coding": [23, 29, 0, 2, 26, 3, 7, 5, 31],
   transitions: [12, 24, 26],
   "fullstack-projects": [1, 4, 9, 33, 30],
   "cms-websites": [15, 10, 16, 17, 19, 20, 21],
@@ -429,7 +428,7 @@ const PROJECTS = [
 ];
 
 const HOME_PROJECT_INDICES = PROJECTS.flatMap((project, index) =>
-  ["chargepoint", "cheryl-fudge", "aj-integrated", "meredith-norvell", "rip-open", "uv-sense", "inflated-photo", "american-seasons"].includes(project.id)
+  ["chargepoint", "cheryl-fudge", "aj-integrated", "meredith-norvell", "rip-open", "uv-sense", "inflated-photo", "american-seasons", "canvas-particles"].includes(project.id)
     ? []
     : [index],
 );
