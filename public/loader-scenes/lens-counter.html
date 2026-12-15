@@ -53,6 +53,11 @@
   #loader.is-exiting .loader-bg { opacity: 0; }
   #loader.is-done { visibility: hidden; pointer-events: none; }
   #loader canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+  html.grid-embed body,
+  html.grid-embed #loader,
+  html.grid-embed .loader-bg { background: #000; }
+  html.grid-embed #page,
+  html.grid-embed #debug { display: none !important; }
   #debug {
     position: fixed;
     right: 16px;
@@ -104,6 +109,10 @@
 <script>
 (function () {
   "use strict";
+
+  var gridEmbed = new URLSearchParams(window.location.search).get("embed") === "grid";
+  if (gridEmbed) document.documentElement.classList.add("grid-embed");
+  window.GRID_ANIMATION_DURATION = 4760;
 
   var CONFIG = {
     label: "loading",
@@ -333,6 +342,7 @@
   var transitionSent = false;
   var finished = false;
   var running = false;
+  var restartTimer = 0;
   var manual = false;
   var startedAt = 0;
   var frameId = 0;
@@ -401,6 +411,13 @@
     window.cancelAnimationFrame(frameId);
     window.dispatchEvent(new CustomEvent("loader:complete"));
     window.parent.postMessage("portfolio-lens-loader-complete", window.location.origin);
+    if (gridEmbed) {
+      window.clearTimeout(restartTimer);
+      restartTimer = window.setTimeout(function () {
+        manual = false;
+        start();
+      }, 260);
+    }
   }
 
   function frame() {
@@ -561,6 +578,18 @@
       target = 1;
     },
     config: CONFIG
+  };
+
+  window.pause = function () {
+    window.clearTimeout(restartTimer);
+    window.cancelAnimationFrame(frameId);
+    running = false;
+  };
+
+  window.resume = function () {
+    if (running) return;
+    manual = false;
+    start();
   };
 
   start();

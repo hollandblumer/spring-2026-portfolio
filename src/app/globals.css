@@ -48,7 +48,7 @@ body {
   -webkit-overflow-scrolling: touch;
 }
 
-.project-page-reveal :is(h1, h2, p, button, a) {
+.project-page-reveal :is(h1, h2, button, a) {
   font-weight: 800;
 }
 
@@ -61,6 +61,10 @@ body {
 
 .portfolio-contour-title--small {
   filter: url(#project-title-contour-small);
+}
+
+.portfolio-contour-title--medium {
+  filter: url(#project-title-contour-medium);
 }
 
 .project-page-reveal.is-ready {
@@ -811,9 +815,11 @@ nextjs-portal {
 .slideout-menu button {
   text-decoration: none;
   color: #000;
-  font-family: var(--font-geist-sans), sans-serif;
-  font-weight: 700;
+  font-family: var(--font-display-inter), var(--font-geist-sans), sans-serif;
+  font-weight: 800;
   font-size: 28px;
+  letter-spacing: -0.03em;
+  filter: url(#project-title-contour-medium);
   background: transparent;
   border: 0;
   padding: 0;

@@ -2,7 +2,7 @@
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import { useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
-import { Bricolage_Grotesque, Inter } from "next/font/google";
+import { Inter } from "next/font/google";
 import { Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp } from "lucide-react";
 import Preloader from "../components/Preloader";
 import ElasticMenu from "../components/ElasticMenu";
@@ -43,7 +43,7 @@ const FILTER_PROJECT_INDICES = {
     8,
     6,
   ],
-  "creative-coding": [23, 32, 29, 30, 0, 2, 26, 3, 6, 7, 5],
+  "creative-coding": [23, 32, 29, 30, 0, 2, 26, 3, 6, 7, 5, 31],
   transitions: [30, 26],
   "fullstack-projects": [1, 4, 11, 22, 23],
   "cms-websites": [8, 12, 17, 19, 20, 24, 21],
@@ -371,16 +371,28 @@ const PROJECTS = [
     type: "video",
     src: "/videos/doom-scroll-hollandblumer-angled-first.mp4",
     poster: "/optimized-posters/doom-scroll.jpg",
+    blurb:
+      "Doom Scroll grew out of another experiment where I was playing with the curl and physical movement of paper. As the surface folded and rolled through space, it started to feel less like a sheet and more like an endless digital scroll. That connection became the starting point for this piece: a play on scrolling that gives a familiar screen gesture weight, depth, and a slightly unsettling physical presence.\n\nI tested the system with different kinds of content to see how the motion changed what the scroll communicated. Some versions use maps, turning navigation into a continuous rolling landscape. Others use only text, letting language become the structure and texture of the form. I also experimented with text placed over image backgrounds, where the words and imagery bend together as a single moving surface.\n\nThe project is both a motion study and a small reflection on doomscrolling itself. Instead of content disappearing cleanly beyond the edge of a screen, it curls back into view, accumulating like a physical object and making the endlessness of the gesture visible.",
   },
   {
     id: "station-split-flap",
-    title: "Station Split-Flap",
+    title: "The Station",
     type: "image",
     src: "/optimized-posters/station-split-flap.png",
     poster: "/optimized-posters/station-split-flap.png",
     href: "/station-split-flap-4x5.html",
     blurb:
-      "Station is a concept for helping data trainers find one another, share opportunities, and build stronger working relationships around the growing field of AI training. The idea grew from seeing how fragmented data-training work can feel: people often move between short-term contracts, discover gigs through scattered networks, and have limited ways to stay connected with peers doing similar work.\n\nThe project imagines a shared station where trainers can exchange trusted job leads, make warm introductions, and find new projects through their existing network. Instead of treating each gig as an isolated assignment, Station turns the community around the work into lasting infrastructure.\n\nThe goal is to make data-training work more sustainable by helping trainers spend less time searching alone, develop dependable professional connections, and move toward better opportunities together. The split-flap identity draws from transit boards and places of connection: the letters transform into cards carrying new leads, introductions, and possibilities arriving through the network.",
+      "The Station is a data-training marketplace and community platform designed to help AI data trainers find one another, share trusted opportunities, and build more sustainable careers. Data-training work is often fragmented across short contracts, private referrals, and scattered online groups, which leaves workers repeatedly searching for their next project alone.\n\nThe marketplace brings those relationships into one shared space. Trainers can exchange job leads, make warm introductions, discover collaborators, and learn which opportunities are reliable through people who understand the work. Instead of treating every contract as an isolated gig, The Station turns the network around data training into lasting professional infrastructure.\n\nThe goal is to reduce time spent searching, strengthen peer support, and help trainers move toward better projects together. Its split-flap visual identity references transit boards and gathering places: new leads, connections, and possibilities arrive through a network that is always moving.",
+  },
+  {
+    id: "eight-ball-preloader",
+    title: "8-Ball Preloader",
+    type: "image",
+    src: "/optimized-posters/count.webp",
+    poster: "/optimized-posters/count.webp",
+    href: "/loader-scenes/lens-counter.html",
+    blurb:
+      "A WebGL loading counter that turns changing numerals into a responsive glass object. The animation combines refraction, RGB dispersion, pointer trails, spring-based progress, and an expanding lens transition that opens into the next scene.",
   },
 ];
 
@@ -467,16 +479,16 @@ function HelixIcon(props) {
 
 const OLIVE_CURSOR =
   "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Ccircle cx='14' cy='14' r='5' fill='%23705208' fill-opacity='0.95'/%3E%3Ccircle cx='14' cy='14' r='10' fill='none' stroke='%23705208' stroke-opacity='0.45' stroke-width='2'/%3E%3C/svg%3E\") 14 14, auto";
-const bricolage = Bricolage_Grotesque({
+const inter = Inter({
   subsets: ["latin"],
-  weight: ["400", "600", "800"],
+  weight: "800",
+  variable: "--font-display-inter",
 });
-const inter = Inter({ subsets: ["latin"], weight: "800" });
 
 function AboutCard() {
   return (
     <div className="mx-auto flex w-full max-w-[32rem] flex-col items-center text-center text-black">
-      <p className={`max-w-[30rem] text-lg leading-8 sm:text-[1.45rem] sm:leading-10 ${bricolage.className}`}>
+      <p className="max-w-[30rem] text-lg leading-8 sm:text-[1.45rem] sm:leading-10">
         Holland Blumer is a Brooklyn-based creative technologist and computer
         scientist who builds design-driven, interactive digital experiences.
         She is one of the two co-organizers of Creative Coding NYC.
@@ -714,7 +726,7 @@ export default function Home() {
 
   return (
     <main
-      className="w-screen h-screen overflow-hidden relative"
+      className={`w-screen h-screen overflow-hidden relative ${inter.variable}`}
       style={{
         background: "#0e0e0e",
         cursor: !showPreloader ? OLIVE_CURSOR : "auto",
@@ -730,6 +742,11 @@ export default function Home() {
           <filter id="project-title-contour-small" x="-15%" y="-30%" width="130%" height="160%">
             <feGaussianBlur in="SourceGraphic" stdDeviation="0.22" result="blur" />
             <feColorMatrix in="blur" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 10 -4.5" result="goo" />
+            <feComposite in="SourceGraphic" in2="goo" operator="atop" />
+          </filter>
+          <filter id="project-title-contour-medium" x="-15%" y="-30%" width="130%" height="160%">
+            <feGaussianBlur in="SourceGraphic" stdDeviation="0.42" result="blur" />
+            <feColorMatrix in="blur" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 12 -5.5" result="goo" />
             <feComposite in="SourceGraphic" in2="goo" operator="atop" />
           </filter>
         </defs>
@@ -861,8 +878,7 @@ export default function Home() {
                     setMenuOpen(false);
                     setShowAboutCard(true);
                   }}
-                  className={`portfolio-contour-title portfolio-contour-title--small about-nav-button ${inter.className}`}
-                  style={{ fontFamily: inter.style.fontFamily }}
+                  className="about-nav-button"
                 >
                   About
                 </button>
@@ -959,7 +975,7 @@ export default function Home() {
           </div>
 
           {isGridMode && gridProject && (
-            <article className={`project-page-reveal fixed inset-0 z-[1002] overflow-y-auto text-[#191919] [touch-action:pan-y] ${inter.className}${projectRevealDone ? " is-ready" : ""}`}>
+            <article className={`project-page-reveal fixed inset-0 z-[1002] overflow-y-auto text-[#191919] [touch-action:pan-y]${projectRevealDone ? " is-ready" : ""}`}>
               {!projectRevealDone && (
                 <ProjectPageTransition
                   project={gridProject}
@@ -984,16 +1000,13 @@ export default function Home() {
               </header>
 
               <div className="mx-auto w-full max-w-[1240px] px-5 pb-20 pt-9 sm:px-8 sm:pb-28 sm:pt-12">
-                <div className="mb-7 grid gap-6 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
+                <div className="mb-7">
                   <h1 className={`portfolio-contour-title max-w-4xl text-[clamp(2.15rem,4.5vw,4.25rem)] leading-[0.98] ${inter.className}`}>
                     {gridProject.title}
                   </h1>
-                  <p className={`text-xs uppercase tracking-[0.14em] text-black/45`}>
-                    {String(gridProjectIndex + 1).padStart(2, "0")} / {String(PROJECTS.length).padStart(2, "0")}
-                  </p>
                 </div>
 
-                <div className="flex min-h-[52dvh] items-center justify-center overflow-hidden rounded-[1.35rem] bg-[#e9e7e1] p-3 sm:min-h-[65dvh] sm:rounded-[1.75rem] sm:p-5">
+                <div className="flex min-h-[52dvh] items-center justify-center overflow-hidden bg-transparent p-0 sm:min-h-[65dvh]">
                   {gridProject.type === "video" ? (
                     <video
                       src={gridProject.src}
@@ -1031,7 +1044,7 @@ export default function Home() {
                       </button>
                     )}
                     {gridProject.blurb && !gridProject.gallery?.length && (
-                      <p className="max-w-3xl whitespace-pre-line text-lg leading-8 sm:text-xl sm:leading-9">
+                      <p className="max-w-3xl whitespace-pre-line text-lg font-normal leading-8 sm:text-xl sm:leading-9">
                         {gridProject.blurb}
                       </p>
                     )}
@@ -1265,7 +1278,7 @@ export default function Home() {
                         event.stopPropagation();
                       }}
                       onClick={handleOpenProject}
-                      className={`flex h-10 min-w-10 items-center justify-center rounded-full border border-[rgba(241,236,224,0.16)] bg-[rgba(255,255,255,0.08)] px-3 text-[11px] uppercase tracking-[0.18em] text-[#f1ece0] transition hover:bg-[rgba(255,255,255,0.18)] ${bricolage.className}`}
+                      className="flex h-10 min-w-10 items-center justify-center rounded-full border border-[rgba(241,236,224,0.16)] bg-[rgba(255,255,255,0.08)] px-3 text-[11px] uppercase tracking-[0.18em] text-[#f1ece0] transition hover:bg-[rgba(255,255,255,0.18)]"
                     >
                       {activeProject.href
                         ? "open"
@@ -1280,7 +1293,7 @@ export default function Home() {
                   !activeProject.href && (
                     <div className="mt-4 min-h-0 flex-1 overflow-y-auto overscroll-contain pr-2 [touch-action:pan-y]">
                       <p
-                        className={`whitespace-pre-line text-sm leading-6 text-[rgba(241,236,224,0.92)] sm:text-[15px] sm:leading-7 ${bricolage.className}`}
+                        className="whitespace-pre-line text-sm leading-6 text-[rgba(241,236,224,0.92)] sm:text-[15px] sm:leading-7"
                       >
                         {activeProject.blurb}
                       </p>
@@ -1292,7 +1305,7 @@ export default function Home() {
                               href={link.href}
                               target="_blank"
                               rel="noreferrer"
-                              className={`rounded-full bg-white px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.1em] text-black transition hover:bg-white/80 ${bricolage.className}`}
+                              className="rounded-full bg-white px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.1em] text-black transition hover:bg-white/80"
                             >
                               {link.label}
                             </a>
@@ -1333,7 +1346,7 @@ export default function Home() {
                 >
                   <div className="flex items-center justify-between gap-4">
                     <p
-                      className={`text-xs uppercase tracking-[0.22em] text-[rgba(112,82,8,0.64)] ${bricolage.className}`}
+                      className="text-xs uppercase tracking-[0.22em] text-[rgba(112,82,8,0.64)]"
                     >
                       choose project
                     </p>
@@ -1344,7 +1357,7 @@ export default function Home() {
                         event.stopPropagation();
                       }}
                       onClick={() => setShowProjectPicker(false)}
-                      className={`text-lg leading-none text-[rgba(112,82,8,0.72)] transition-opacity hover:opacity-60 ${bricolage.className}`}
+                      className="text-lg leading-none text-[rgba(112,82,8,0.72)] transition-opacity hover:opacity-60"
                       aria-label="Close project picker"
                     >
                       x
@@ -1426,11 +1439,10 @@ export default function Home() {
         }`}
       >
         <Preloader
-          sceneSrc="/loader-scenes/slinky-grid.html?v=skip-loader-1&look=sheen&skipLoader=1"
+          sceneSrc="/loader-scenes/slinky-grid.html?v=color-stable-video-9&look=sheen&skipLoader=1"
           canExit={assetsReady}
           onExitStart={() => {
             setPreloaderExiting(true);
-            setPreloaderAnimationDone(true);
           }}
           onComplete={() => setPreloaderAnimationDone(true)}
           onSelectProject={handleOpenGridProject}
