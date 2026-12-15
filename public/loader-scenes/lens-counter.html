@@ -181,7 +181,7 @@
     "uniform sampler2D uScene; uniform sampler2D uTrail;" +
     "uniform float uExit; uniform float uBarrel; uniform float uCompensate;" +
     "uniform float uSplit; uniform float uVignette; uniform float uAspect;" +
-    "uniform float uLensRadius; uniform float uThickness; uniform float uIor; uniform float uDispersion;" +
+    "uniform float uLensRadius; uniform float uThickness; uniform float uIor; uniform float uDispersion; uniform float uGridEmbed;" +
     "vec2 lensOffset(vec3 normal, float eta, float scale) {" +
     "  vec3 bent = refract(vec3(0.0, 0.0, -1.0), normal, eta);" +
     "  return bent.xy * scale / vec2(uAspect, 1.0);" +
@@ -217,8 +217,10 @@
     "color += texture2D(uScene, clamp(base + vec2(0.0, blur), 0.001, 0.999)).rgb;" +
     "color += texture2D(uScene, clamp(base - vec2(0.0, blur), 0.001, 0.999)).rgb;" +
     "color /= 5.0;" +
-    "float rim = smoothstep(0.90, 1.0, d) * (1.0 - step(1.0, d));" +
-    "color += rim * 0.22 * (1.0 - uExit);" +
+    "float sphere = (1.0 - smoothstep(0.82, 1.0, d)) * (1.0 - step(1.0, d));" +
+    "float rim = smoothstep(0.86, 1.0, d) * (1.0 - step(1.0, d));" +
+    "color += sphere * 0.055 * uGridEmbed * (1.0 - uExit);" +
+    "color += rim * mix(0.22, 0.82, uGridEmbed) * (1.0 - uExit);" +
     "color *= 1.0 - uVignette * smoothstep(0.05, 0.55, r2);" +
     "float alpha = max(max(color.r, color.g), color.b);" +
     "gl_FragColor = vec4(color, alpha); }";
@@ -536,6 +538,7 @@
     gl.uniform1f(postProg.u.uThickness, CONFIG.thickness);
     gl.uniform1f(postProg.u.uIor, CONFIG.ior);
     gl.uniform1f(postProg.u.uDispersion, CONFIG.dispersion);
+    gl.uniform1f(postProg.u.uGridEmbed, gridEmbed ? 1 : 0);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 
     if (exit >= 1 && !finished) finish();

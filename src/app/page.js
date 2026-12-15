@@ -43,10 +43,10 @@ const FILTER_PROJECT_INDICES = {
     8,
     6,
   ],
-  "creative-coding": [23, 32, 29, 30, 0, 2, 26, 3, 6, 7, 5, 31],
-  transitions: [30, 26],
-  "fullstack-projects": [1, 4, 11, 22, 23],
-  "cms-websites": [8, 12, 17, 19, 20, 24, 21],
+  "creative-coding": [23, 29, 0, 2, 26, 3, 6, 7, 5, 31],
+  transitions: [12, 24, 26],
+  "fullstack-projects": [1, 4, 11, 22, 23, 30],
+  "cms-websites": [15, 10, 16, 17, 19, 20, 21],
 };
 const PROJECTS = [
   {
@@ -983,23 +983,11 @@ export default function Home() {
                 />
               )}
               <div className="project-page-reveal__content">
-              <header className="sticky top-0 z-10 border-b border-black/10 bg-[rgba(250,249,246,0.9)] backdrop-blur-xl">
-                <div className="mx-auto flex h-16 w-full max-w-[1240px] items-center justify-between px-5 sm:h-20 sm:px-8">
-                  <p className={`text-sm font-semibold tracking-[-0.02em]`}>
-                    Holland Blumer
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => setGridProjectIndex(null)}
-                    className={`flex h-10 items-center rounded-full bg-black px-5 text-xs font-semibold text-white transition hover:bg-black/75`}
-                    aria-label="Close project page"
-                  >
-                    Close
-                  </button>
-                </div>
-              </header>
+              <div className="fixed right-5 top-5 z-[1004] h-11 w-11 sm:right-6 sm:top-6">
+                <ElasticMenu isOpen onClick={() => setGridProjectIndex(null)} />
+              </div>
 
-              <div className="mx-auto w-full max-w-[1240px] px-5 pb-20 pt-9 sm:px-8 sm:pb-28 sm:pt-12">
+              <div className="mx-auto w-full max-w-[1240px] px-5 pb-20 pt-24 sm:px-8 sm:pb-28 sm:pt-28">
                 <div className="mb-7">
                   <h1 className={`portfolio-contour-title max-w-4xl text-[clamp(2.15rem,4.5vw,4.25rem)] leading-[0.98] ${inter.className}`}>
                     {gridProject.title}
