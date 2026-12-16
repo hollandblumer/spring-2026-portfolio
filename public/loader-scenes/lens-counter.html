@@ -219,10 +219,11 @@
     "color /= 5.0;" +
     "float sphere = (1.0 - smoothstep(0.82, 1.0, d)) * (1.0 - step(1.0, d));" +
     "float rim = smoothstep(0.86, 1.0, d) * (1.0 - step(1.0, d));" +
-    "color += sphere * 0.055 * uGridEmbed * (1.0 - uExit);" +
+    "color += sphere * 0.14 * uGridEmbed * (1.0 - uExit);" +
     "color += rim * mix(0.22, 0.82, uGridEmbed) * (1.0 - uExit);" +
     "color *= 1.0 - uVignette * smoothstep(0.05, 0.55, r2);" +
     "float alpha = max(max(color.r, color.g), color.b);" +
+    "alpha = max(alpha, (sphere * 0.42 + rim * 0.92) * uGridEmbed * (1.0 - uExit));" +
     "gl_FragColor = vec4(color, alpha); }";
 
   function compile(vsSource, fsSource) {

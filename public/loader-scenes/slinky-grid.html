@@ -37,6 +37,8 @@
     body.ready header{transition-delay:.5s}
     body.ready .index{transition-delay:.65s}
     body.ready .badge{transition-delay:.8s}
+    html.instant-home body.ready header,html.instant-home body.ready .badge,html.instant-home body.ready .index,html.instant-home body.ready .fade{transition:none;transition-delay:0s}
+    html.waiting-for-filter body{visibility:hidden}
 
     /* loader — the counter is drawn in WebGL, this is just its shell */
     .loader{position:fixed;inset:0;z-index:20;pointer-events:none;overflow:hidden}
@@ -90,7 +92,10 @@
     var loaderParams = new URLSearchParams(location.search);
     var homepageLoader = loaderParams.get("look") === "sheen";
     var skipLoader = loaderParams.get("skipLoader") === "1";
-    if (homepageLoader) document.querySelector(".loader").classList.add("loader--contour");
+    if (homepageLoader) {
+      document.querySelector(".loader").classList.add("loader--contour");
+      document.documentElement.classList.add("waiting-for-filter");
+    }
 
     var CONFIG = {
       label: "loading",
@@ -570,9 +575,11 @@
        NOTE: the `import` below is hoisted, so nothing in this module body runs
        until three.js has downloaded. The loader auto-simulates up to
        CONFIG.autoCeiling in the meantime, then this takes over. */
+    const instantHomepage=new URLSearchParams(location.search).get('instant')==='1';
+    if(instantHomepage)document.documentElement.classList.add('instant-home');
     const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
     const mobileViewport=matchMedia('(max-width: 768px)').matches;
-    const revealMs=reduceMotion?160:(mobileViewport?320:780),introSec=reduceMotion?.12:(mobileViewport?.24:.48);
+    const revealMs=instantHomepage?1:(reduceMotion?160:(mobileViewport?320:780)),introSec=instantHomepage?.001:(reduceMotion?.12:(mobileViewport?.24:.48));
     const startTime=performance.now();
     let assetsDone=0,assetsTotal=13,assetsLoaded=false,sceneReady=false;
     let revealAt=0,reveal=0,introDone=false;
@@ -623,7 +630,7 @@
       videoPosterUrls.push('/optimized-posters/doom-scroll.jpg');
       textureUrls.push('/station-split-flap-4x5.html?embed=grid');
       videoPosterUrls.push(null);
-      textureUrls.push('/loader-scenes/lens-counter.html?embed=grid&v=visible-circle-1');
+      textureUrls.push('/loader-scenes/lens-counter.html?embed=grid&v=visible-circle-2');
       videoPosterUrls.push(null);
       textureUrls.push('/videos/cheryl-fudge-floating-4x5.mp4');
       videoPosterUrls.push('/optimized-posters/cheryl-fudge-floating.webp');
@@ -989,6 +996,7 @@
       const featuredCenterColumn=featuredCenterIndex%columns;
       const startOffset=staticFilter?0:-spacingY*(featuredCenterRow+featuredCenterColumn*.34);
       targetY=currentY=startOffset;resize();
+      document.documentElement.classList.remove('waiting-for-filter');
     });
 
     function resize(){

@@ -919,6 +919,30 @@ nextjs-portal {
   letter-spacing: -0.03em;
 }
 
+.about-values-copy p {
+  filter: url(#home-about-contour);
+}
+
+.about-card-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(0 0 0 / 35%) transparent;
+}
+
+.about-card-scroll::-webkit-scrollbar {
+  width: 5px;
+}
+
+.about-card-scroll::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgb(0 0 0 / 35%);
+}
+
+.slideout-menu.about-overlay-panel {
+  background: rgb(218 216 214 / 88%);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
 .slideout-menu .slideout-menu__work-trigger {
   display: inline-flex;
   align-items: center;

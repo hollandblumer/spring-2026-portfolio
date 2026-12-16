@@ -546,32 +546,58 @@ const OLIVE_CURSOR =
   "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Ccircle cx='14' cy='14' r='5' fill='%23705208' fill-opacity='0.95'/%3E%3Ccircle cx='14' cy='14' r='10' fill='none' stroke='%23705208' stroke-opacity='0.45' stroke-width='2'/%3E%3C/svg%3E\") 14 14, auto";
 const inter = Inter({
   subsets: ["latin"],
-  weight: "800",
+  weight: ["400", "800"],
   variable: "--font-display-inter",
 });
 
 function AboutCard() {
   return (
-    <div className="mx-auto flex w-full max-w-[32rem] flex-col items-center text-center text-black">
-      <p className="max-w-[30rem] text-lg leading-8 sm:text-[1.45rem] sm:leading-10">
-        Holland Blumer is a Brooklyn-based creative technologist and computer
-        scientist who builds design-driven, interactive digital experiences.
-        She is one of the two co-organizers of Creative Coding NYC.
-        With a background in engineering, design, robotics, and full-stack
-        development, she believes creativity will be needed more than ever in a
-        world shaped by AI. She cares deeply about making creative expression on
-        the internet more accessible and continues to build tools that make
-        experimentation easier. Check out her Templates feature{" "}
-        <a
-          href="https://hollandblumer.com/templates"
-          target="_blank"
-          rel="noreferrer"
-          className="about-inline-link underline underline-offset-4 transition-opacity hover:opacity-65"
-        >
-          here
-        </a>
-        .
-      </p>
+    <div className="about-card-scroll mx-auto flex max-h-[calc(100dvh-7rem)] w-full max-w-[44rem] flex-col items-center overflow-y-auto px-6 py-4 text-center text-black sm:px-10">
+      <div className={`about-values-copy max-w-[40rem] space-y-5 text-base font-normal leading-7 sm:text-lg sm:leading-8 ${inter.className}`}>
+        <p>
+          I&apos;m a Brooklyn-based creative technologist and computer scientist. I
+          build interactive digital experiences where design and code shape one
+          another, and I&apos;m one of the two co-organizers of{" "}
+          <a
+            href="https://ccnyc.space"
+            target="_blank"
+            rel="noreferrer"
+            className="about-inline-link underline underline-offset-4 transition-opacity hover:opacity-65"
+          >
+            Creative Coding NYC (CCNYC)
+          </a>
+          .
+        </p>
+        <p>
+          I&apos;m drawn to dimension and to the way forms can fold, stretch, curl,
+          and move through space. I often find ideas in furniture, print, and
+          pre-internet visual culture, then explore how those references can be
+          channeled through modern creative tools. Wes Wilson&apos;s expressive
+          typography and psychedelic poster systems are a recurring influence
+          on how I work with type, contour, and motion.
+        </p>
+        <p>
+          My background in computer science and engineering taught me to
+          understand how systems work, but I&apos;m most interested in using that
+          understanding to make the web feel expressive, tactile, and open to
+          discovery. I believe creative technology should invite people in and
+          give them more ways to shape the internet instead of only consuming it.
+        </p>
+        <p>
+          Something I care deeply about is making creative expression on the
+          internet more accessible. I recently launched a{" "}
+          <a
+            href="https://hollandblumer.com/templates"
+            target="_blank"
+            rel="noreferrer"
+            className="about-inline-link underline underline-offset-4 transition-opacity hover:opacity-65"
+          >
+            Templates feature
+          </a>{" "}
+          on my React portfolio, where you can customize my effects and download
+          them for personal use.
+        </p>
+      </div>
     </div>
   );
 }
@@ -598,7 +624,7 @@ function AboutOverlay({ onClose }) {
         <CloseButton label="Close about" onClick={onClose} />
       </div>
       <div
-        className="slideout-menu open"
+        className="slideout-menu about-overlay-panel open"
         onPointerDown={(event) => {
           event.preventDefault();
           event.stopPropagation();
@@ -835,6 +861,11 @@ export default function Home() {
           <filter id="home-project-title-contour-medium" x="-15%" y="-30%" width="130%" height="160%">
             <feGaussianBlur in="SourceGraphic" stdDeviation="0.42" result="blur" />
             <feColorMatrix in="blur" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 12 -5.5" result="goo" />
+            <feComposite in="SourceGraphic" in2="goo" operator="atop" />
+          </filter>
+          <filter id="home-about-contour" x="-4%" y="-8%" width="108%" height="116%">
+            <feGaussianBlur in="SourceGraphic" stdDeviation="0.05" result="blur" />
+            <feColorMatrix in="blur" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 4 -1.35" result="goo" />
             <feComposite in="SourceGraphic" in2="goo" operator="atop" />
           </filter>
         </defs>
@@ -1606,7 +1637,7 @@ export default function Home() {
         }`}
       >
         <Preloader
-          sceneSrc="/loader-scenes/slinky-grid.html?v=faster-mobile-scroll-14&look=sheen&skipLoader=1"
+          sceneSrc="/loader-scenes/slinky-grid.html?v=featured-first-frame-18&look=sheen&skipLoader=1&instant=1"
           canExit={assetsReady}
           onExitStart={() => {
             setPreloaderExiting(true);
