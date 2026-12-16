@@ -38,7 +38,6 @@
     body.ready .index{transition-delay:.65s}
     body.ready .badge{transition-delay:.8s}
     html.instant-home body.ready header,html.instant-home body.ready .badge,html.instant-home body.ready .index,html.instant-home body.ready .fade{transition:none;transition-delay:0s}
-    html.waiting-for-filter body{visibility:hidden}
 
     /* loader — the counter is drawn in WebGL, this is just its shell */
     .loader{position:fixed;inset:0;z-index:20;pointer-events:none;overflow:hidden}
@@ -92,10 +91,7 @@
     var loaderParams = new URLSearchParams(location.search);
     var homepageLoader = loaderParams.get("look") === "sheen";
     var skipLoader = loaderParams.get("skipLoader") === "1";
-    if (homepageLoader) {
-      document.querySelector(".loader").classList.add("loader--contour");
-      document.documentElement.classList.add("waiting-for-filter");
-    }
+    if (homepageLoader) document.querySelector(".loader").classList.add("loader--contour");
 
     var CONFIG = {
       label: "loading",
@@ -862,18 +858,19 @@
     const centeredTextureOffset=new THREE.Vector2();
     const americanSeasonsTextureOffset=new THREE.Vector2(-.02,0);
     const isVideoProject=index=>/\.(mp4|webm)(?:[?#]|$)/i.test(textureUrls[index]||'');
+    const initialProjectIndices=(new URLSearchParams(location.search).get('initial')||'').split(',').map(Number).filter(index=>Number.isInteger(index)&&index>=0&&index<textures.length);
     const CARD_ASPECT=4/5,CARD_HEIGHT=1/CARD_ASPECT;
     const cardHeightScales=Array(textureUrls.length).fill(1),cards=[];
     if(!homepageSheen)cardHeightScales[1]=.484;
     const projectHeightScale=projectIndex=>!homepageSheen&&projectIndex===18?.62:1;
     const preferredColumnCount=()=>homepageSheen?(innerWidth<=768?1:2):(innerWidth<=768?2:3);
-    const cardCount=textureUrls.length;let visibleCardCount=cardCount,columns=preferredColumnCount(),rows=Math.ceil(visibleCardCount/columns),cardScale=.92,spacingX=.95,spacingY=.57,total=rows*spacingY;
+    const cardCount=textureUrls.length;let visibleCardCount=initialProjectIndices.length||cardCount,columns=Math.min(preferredColumnCount(),visibleCardCount),rows=Math.ceil(visibleCardCount/columns),cardScale=.92,spacingX=.95,spacingY=.57,total=rows*spacingY;
     for(let i=0;i<cardCount;i++){
-      const texture=textures[i%textures.length],image=texture.image,heightScale=cardHeightScales[i%cardHeightScales.length],cardAspect=CARD_ASPECT/heightScale;
+      const projectIndex=i<initialProjectIndices.length?initialProjectIndices[i]:i%textures.length;
+      const texture=textures[projectIndex],image=texture.image,heightScale=cardHeightScales[projectIndex],cardAspect=CARD_ASPECT/heightScale;
       const geometry=new THREE.PlaneGeometry(1,CARD_HEIGHT*heightScale,homepageSheen?1:64,homepageSheen?1:12);
-      const projectIndex=i%textures.length;
       const material=new THREE.ShaderMaterial({vertexShader:vertex,fragmentShader:fragment,side:THREE.DoubleSide,transparent:true,depthWrite:false,uniforms:{uTexture:{value:texture},uDisplacement:{value:displacement},uTexParallax:{value:homepageSheen&&projectIndex===10?americanSeasonsTextureOffset:isVideoProject(projectIndex)?centeredTextureOffset:texParallax},uCropX:{value:homepageSheen&&projectIndex===23?.93:1},uTexScale:{value:homepageSheen&&projectIndex===10?.95:1},uSelectFit:{value:isVideoProject(projectIndex)?1:.92},uOpacity:{value:0},uPathBend:{value:0},uPathAmp:{value:0},uPathTurns:{value:1.5},uHalfW:{value:1},uCenterX:{value:0},uSelectProgress:{value:0},uScaleDelay:{value:0},uDispAmount:{value:0},uAspect:{value:cardAspect},uImageAspect:{value:image?.videoWidth&&image?.videoHeight?image.videoWidth/image.videoHeight:image?.width&&image?.height?image.width/image.height:cardAspect},uVideoColorFix:{value:0}}});
-      const mesh=new THREE.Mesh(geometry,material);mesh.userData.index=i;mesh.userData.projectIndex=i%textures.length;mesh.userData.col=i%columns;mesh.userData.row=Math.floor(i/columns);mesh.userData.introDelay=0;mesh.userData.cardAspect=cardAspect;mesh.userData.heightScale=projectHeightScale(projectIndex);mesh.scale.set(cardScale,cardScale*mesh.userData.heightScale,1);group.add(mesh);cards.push(mesh);
+      const mesh=new THREE.Mesh(geometry,material);mesh.visible=i<visibleCardCount;mesh.userData.index=i;mesh.userData.projectIndex=projectIndex;mesh.userData.col=i%columns;mesh.userData.row=Math.floor(i/columns);mesh.userData.introDelay=0;mesh.userData.cardAspect=cardAspect;mesh.userData.heightScale=projectHeightScale(projectIndex);mesh.scale.set(cardScale,cardScale*mesh.userData.heightScale,1);group.add(mesh);cards.push(mesh);
     }
 
     const rtOptions={type:THREE.HalfFloatType,format:THREE.RGBAFormat,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,depthBuffer:false,stencilBuffer:false};
@@ -996,7 +993,6 @@
       const featuredCenterColumn=featuredCenterIndex%columns;
       const startOffset=staticFilter?0:-spacingY*(featuredCenterRow+featuredCenterColumn*.34);
       targetY=currentY=startOffset;resize();
-      document.documentElement.classList.remove('waiting-for-filter');
     });
 
     function resize(){

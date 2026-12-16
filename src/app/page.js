@@ -1637,7 +1637,7 @@ export default function Home() {
         }`}
       >
         <Preloader
-          sceneSrc="/loader-scenes/slinky-grid.html?v=featured-first-frame-18&look=sheen&skipLoader=1&instant=1"
+          sceneSrc="/loader-scenes/slinky-grid.html?v=featured-first-layout-21&look=sheen&skipLoader=1&instant=1&initial=29,23,11,30,22,5,0,1,12,26,24,2,33,3,8"
           canExit={assetsReady}
           onExitStart={() => {
             setPreloaderExiting(true);
