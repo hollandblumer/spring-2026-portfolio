@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title>WebGL Column Gallery</title>
+  <script>if(new URLSearchParams(location.search).get('look')==='sheen')document.documentElement.classList.add('homepage-grid')</script>
   <style>
     :root{--ease:cubic-bezier(.19,1,.22,1)}
     *{box-sizing:border-box;margin:0;padding:0;user-select:none}
@@ -38,6 +39,8 @@
     body.ready .index{transition-delay:.65s}
     body.ready .badge{transition-delay:.8s}
     html.instant-home body.ready header,html.instant-home body.ready .badge,html.instant-home body.ready .index,html.instant-home body.ready .fade{transition:none;transition-delay:0s}
+    html.homepage-grid .loader{display:none!important}
+    html.homepage-grid header,html.homepage-grid .badge,html.homepage-grid .index,html.homepage-grid .fade{opacity:1;transition:none;transition-delay:0s}
 
     /* loader — the counter is drawn in WebGL, this is just its shell */
     .loader{position:fixed;inset:0;z-index:20;pointer-events:none;overflow:hidden}
@@ -135,6 +138,7 @@
         config: CONFIG
       };
       loaderEl.classList.add("is-done");
+      document.body.classList.add("ready");
       return;
     }
 
@@ -578,7 +582,7 @@
     const revealMs=instantHomepage?1:(reduceMotion?160:(mobileViewport?320:780)),introSec=instantHomepage?.001:(reduceMotion?.12:(mobileViewport?.24:.48));
     const startTime=performance.now();
     let assetsDone=0,assetsTotal=13,assetsLoaded=false,sceneReady=false;
-    let revealAt=0,reveal=0,introDone=false;
+    let revealAt=instantHomepage?performance.now():0,reveal=instantHomepage?1:0,introDone=instantHomepage;
     const easeInOut=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
 
     function loaderTick(now){
@@ -869,7 +873,7 @@
       const projectIndex=i<initialProjectIndices.length?initialProjectIndices[i]:i%textures.length;
       const texture=textures[projectIndex],image=texture.image,heightScale=cardHeightScales[projectIndex],cardAspect=CARD_ASPECT/heightScale;
       const geometry=new THREE.PlaneGeometry(1,CARD_HEIGHT*heightScale,homepageSheen?1:64,homepageSheen?1:12);
-      const material=new THREE.ShaderMaterial({vertexShader:vertex,fragmentShader:fragment,side:THREE.DoubleSide,transparent:true,depthWrite:false,uniforms:{uTexture:{value:texture},uDisplacement:{value:displacement},uTexParallax:{value:homepageSheen&&projectIndex===10?americanSeasonsTextureOffset:isVideoProject(projectIndex)?centeredTextureOffset:texParallax},uCropX:{value:homepageSheen&&projectIndex===23?.93:1},uTexScale:{value:homepageSheen&&projectIndex===10?.95:1},uSelectFit:{value:isVideoProject(projectIndex)?1:.92},uOpacity:{value:0},uPathBend:{value:0},uPathAmp:{value:0},uPathTurns:{value:1.5},uHalfW:{value:1},uCenterX:{value:0},uSelectProgress:{value:0},uScaleDelay:{value:0},uDispAmount:{value:0},uAspect:{value:cardAspect},uImageAspect:{value:image?.videoWidth&&image?.videoHeight?image.videoWidth/image.videoHeight:image?.width&&image?.height?image.width/image.height:cardAspect},uVideoColorFix:{value:0}}});
+      const material=new THREE.ShaderMaterial({vertexShader:vertex,fragmentShader:fragment,side:THREE.DoubleSide,transparent:true,depthWrite:false,uniforms:{uTexture:{value:texture},uDisplacement:{value:displacement},uTexParallax:{value:homepageSheen&&projectIndex===10?americanSeasonsTextureOffset:isVideoProject(projectIndex)?centeredTextureOffset:texParallax},uCropX:{value:homepageSheen&&projectIndex===23?.93:1},uTexScale:{value:homepageSheen&&projectIndex===10?.95:1},uSelectFit:{value:isVideoProject(projectIndex)?1:.92},uOpacity:{value:instantHomepage?1:0},uPathBend:{value:0},uPathAmp:{value:0},uPathTurns:{value:1.5},uHalfW:{value:1},uCenterX:{value:0},uSelectProgress:{value:0},uScaleDelay:{value:0},uDispAmount:{value:0},uAspect:{value:cardAspect},uImageAspect:{value:image?.videoWidth&&image?.videoHeight?image.videoWidth/image.videoHeight:image?.width&&image?.height?image.width/image.height:cardAspect},uVideoColorFix:{value:0}}});
       const mesh=new THREE.Mesh(geometry,material);mesh.visible=i<visibleCardCount;mesh.userData.index=i;mesh.userData.projectIndex=projectIndex;mesh.userData.col=i%columns;mesh.userData.row=Math.floor(i/columns);mesh.userData.introDelay=0;mesh.userData.cardAspect=cardAspect;mesh.userData.heightScale=projectHeightScale(projectIndex);mesh.scale.set(cardScale,cardScale*mesh.userData.heightScale,1);group.add(mesh);cards.push(mesh);
     }
 
@@ -879,7 +883,7 @@
     const ortho=new THREE.OrthographicCamera(-1,1,1,-1,0,1),quadGeo=new THREE.PlaneGeometry(2,2);
     const trailMat=new THREE.ShaderMaterial({vertexShader:screenVertex,fragmentShader:trailFragment,uniforms:{uPrev:{value:trailA.texture},uMouseUv:{value:new THREE.Vector2(.5,.5)},uHover:{value:0},uRadius:{value:.12},uDecay:{value:.95}}});
     const trailScene=new THREE.Scene();trailScene.add(new THREE.Mesh(quadGeo,trailMat));
-    const postMat=new THREE.ShaderMaterial({vertexShader:screenVertex,fragmentShader:postFragment,transparent:true,uniforms:{uScene:{value:sceneTarget.texture},uTrailMap:{value:trailA.texture},uAspect:{value:new THREE.Vector2(innerWidth/innerHeight,1)},uGlassRects:{value:Array.from({length:5},()=>new THREE.Vector4())},uFisheye:{value:-.5},uRgbAmount:{value:.12},uRgbBoost:{value:0},uBlur:{value:.045},uReveal:{value:0},uProjectMode:{value:0},uTime:{value:0}}});
+    const postMat=new THREE.ShaderMaterial({vertexShader:screenVertex,fragmentShader:postFragment,transparent:true,uniforms:{uScene:{value:sceneTarget.texture},uTrailMap:{value:trailA.texture},uAspect:{value:new THREE.Vector2(innerWidth/innerHeight,1)},uGlassRects:{value:Array.from({length:5},()=>new THREE.Vector4())},uFisheye:{value:-.5},uRgbAmount:{value:.12},uRgbBoost:{value:0},uBlur:{value:.045},uReveal:{value:instantHomepage?1:0},uProjectMode:{value:0},uTime:{value:0}}});
     const postScene=new THREE.Scene();postScene.add(new THREE.Mesh(quadGeo,postMat));
 
     let targetY=homepageSheen?0:total/2,currentY=homepageSheen?0:total/2,velocity=0,dragging=false,moved=false,lastY=0,downX=0,downY=0,hovered=null,selected=null,selection=0,closing=false,pointerMoved=false,trailHover=0,morphEnabled=true,effectStrength=1,videosPaused=false,compactFilter=false,staticFilter=homepageSheen,staticScrollMax=0,topRowY=.42;
