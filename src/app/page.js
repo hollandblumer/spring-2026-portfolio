@@ -1637,7 +1637,7 @@ export default function Home() {
         }`}
       >
         <Preloader
-          sceneSrc="/loader-scenes/slinky-grid.html?v=safari-fisheye-fix-23&look=sheen&skipLoader=1&instant=1&initial=29,23,11,30,22,5,0,1,12,26,24,2,33,3,8"
+          sceneSrc="/loader-scenes/slinky-grid.html?v=instant-fisheye-24&look=sheen&skipLoader=1&instant=1&initial=29,23,11,30,22,5,0,1,12,26,24,2,33,3,8"
           canExit={assetsReady}
           onExitStart={() => {
             setPreloaderExiting(true);

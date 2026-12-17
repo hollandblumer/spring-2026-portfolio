@@ -1205,7 +1205,7 @@
       }
       pointerMoved=false;
       renderer.setRenderTarget(sceneTarget);renderer.setClearColor(gridBackground,1);renderer.clear();renderer.render(scene,camera);
-      postMat.uniforms.uScene.value=sceneTarget.texture;postMat.uniforms.uTrailMap.value=trailA.texture;postMat.uniforms.uRgbAmount.value=morphEnabled&&!lightweightGallery?.12*effectStrength:0;postMat.uniforms.uBlur.value=morphEnabled&&!lightweightGallery&&!playingProjects.size?.045*effectStrength:0;const fishTarget=morphEnabled?THREE.MathUtils.lerp(-1.12,-1.5,speed)*effectStrength:0;postMat.uniforms.uFisheye.value+=(fishTarget-postMat.uniforms.uFisheye.value)*.08;renderer.setClearColor(0x000000,0);renderer.setRenderTarget(null);renderer.render(postScene,ortho);
+      postMat.uniforms.uScene.value=sceneTarget.texture;postMat.uniforms.uTrailMap.value=trailA.texture;postMat.uniforms.uRgbAmount.value=morphEnabled&&!lightweightGallery?.12*effectStrength:0;postMat.uniforms.uBlur.value=morphEnabled&&!lightweightGallery&&!playingProjects.size?.045*effectStrength:0;const fishTarget=morphEnabled?THREE.MathUtils.lerp(-1.12,-1.5,speed)*effectStrength:0;if(homepageSheen)postMat.uniforms.uFisheye.value=fishTarget;else postMat.uniforms.uFisheye.value+=(fishTarget-postMat.uniforms.uFisheye.value)*.08;renderer.setClearColor(0x000000,0);renderer.setRenderTarget(null);renderer.render(postScene,ortho);
     }
     layout();animate();sceneReady=true;
   </script>
